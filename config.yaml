@@ -19,6 +19,31 @@ generator:
     - East
     - West
     - Central
+  license_status_probabilities:
+    valid: 0.90
+    warning: 0.08
+    suspended: 0.02
+  years_active:
+    min: 1
+    max: 40
+  past_violation_count:
+    lambda: 0.5
+    max: 6
+  reputation_score:
+    alpha: 8
+    beta: 2
+    decimals: 4
+  edge_distance_km:
+    min: 25
+    max: 1800
+  expected_delay_hours:
+    min: 4
+    max: 120
+  transport_modes:
+    - road
+    - rail
+    - air
+    - cold_chain
 
 attacks:
   compromised_node_rate: 0.05
