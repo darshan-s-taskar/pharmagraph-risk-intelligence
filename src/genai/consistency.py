@@ -1,0 +1,1 @@
+"""Report consistency checking placeholder."""

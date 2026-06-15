@@ -1,0 +1,1 @@
+"""Synthetic attack injection placeholder."""

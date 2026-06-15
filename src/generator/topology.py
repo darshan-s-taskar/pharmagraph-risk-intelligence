@@ -1,0 +1,1 @@
+"""Synthetic topology generation placeholder."""

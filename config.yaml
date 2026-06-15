@@ -1,0 +1,58 @@
+project:
+  name: "PharmaGraph-Integrity"
+  seed: 42
+
+paths:
+  data_dir: "data"
+  results_dir: "results"
+
+generator:
+  num_manufacturers: 10
+  num_distributors: 30
+  num_warehouses: 60
+  num_pharmacies: 200
+  num_batches: 2000
+  connection_density: 0.25
+  regions:
+    - North
+    - South
+    - East
+    - West
+    - Central
+
+attacks:
+  compromised_node_rate: 0.05
+  counterfeit_batch_rate: 0.05
+  duplicate_scan_rate: 0.03
+  custody_break_rate: 0.04
+  route_deviation_rate: 0.04
+  collusion_rate: 0.02
+  noise_rate: 0.05
+
+ledger:
+  sqlite_path: "data/ledger.sqlite"
+
+splits:
+  train_ratio: 0.60
+  val_ratio: 0.20
+  test_ratio: 0.20
+
+models:
+  baseline:
+    random_state: 42
+  gnn:
+    architecture: "graphsage"
+    hidden_dim: 64
+    epochs: 100
+    learning_rate: 0.001
+    dropout: 0.3
+
+optimizer:
+  default_inspection_budget: 50
+
+genai:
+  mode: "template"
+  provider: "none"
+
+dashboard:
+  default_data_dir: "data"

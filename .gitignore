@@ -3,7 +3,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .env
-data/
-results/
+
+data/*.csv
+data/*.sqlite
+data/*.db
+results/*
+!results/.gitkeep
+
 .ipynb_checkpoints/
 .DS_Store

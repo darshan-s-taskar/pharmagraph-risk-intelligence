@@ -1,0 +1,1 @@
+"""Grounded report generation placeholder."""
