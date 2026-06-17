@@ -113,6 +113,22 @@ attacks:
 
 ledger:
   sqlite_path: "data/ledger.sqlite"
+  reset_on_load: true
+  genesis_hash: "0000000000000000000000000000000000000000000000000000000000000000"
+
+custody_rules:
+  duplicate_scan_window_minutes: 30
+  duplicate_scan_min_distinct_nodes: 2
+  scan_event_types:
+    - manufactured
+    - dispatched
+    - received
+    - inspected
+    - dispensed
+  severity:
+    duplicate_serial_scan: high
+    impossible_timestamp_order: high
+    missing_handover: medium
 
 splits:
   train_ratio: 0.60
