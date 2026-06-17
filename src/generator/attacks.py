@@ -378,6 +378,306 @@ def _choose_clone_serial(
     return str(chosen["serialization_id"])
 
 
+def _ordered_batch_events(events_df: pd.DataFrame, batch_id: str) -> pd.DataFrame:
+    """Return one batch's events in timestamp order with original row indices."""
+    batch_events = events_df.loc[events_df["batch_id"] == batch_id].copy()
+    batch_events["_row_index"] = batch_events.index
+    batch_events["_timestamp"] = pd.to_datetime(batch_events["timestamp"])
+    return batch_events.sort_values(["_timestamp", "_row_index"])
+
+
+def _current_batch_path(events_df: pd.DataFrame, batch_id: str) -> list[str]:
+    """Infer the ordered custody path from dispatch events."""
+    batch_events = _ordered_batch_events(events_df, batch_id)
+    dispatches = batch_events.loc[batch_events["event_type"] == "dispatched"]
+    if dispatches.empty:
+        return []
+    return [str(dispatches.iloc[0]["node_id"])] + [
+        str(value) for value in dispatches["related_node_id"].fillna("")
+    ]
+
+
+def _path_contains_pair(path: list[str], pair: tuple[str, str]) -> bool:
+    """Return whether an ordered path contains a directed adjacent pair."""
+    return any((source, target) == pair for source, target in zip(path[:-1], path[1:]))
+
+
+def _same_length_path_with_pair(
+    current_path: list[str],
+    pair: tuple[str, str],
+    adjacency: dict[str, list[str]],
+) -> list[str] | None:
+    """Return a same-length path to the same pharmacy that contains pair."""
+    if _path_contains_pair(current_path, pair):
+        return current_path
+    if len(current_path) != 4:
+        return None
+    manufacturer = current_path[0]
+    pharmacy = current_path[-1]
+    if pair[0] not in adjacency.get(manufacturer, []):
+        return None
+    if pair[1] not in adjacency.get(pair[0], []):
+        return None
+    if pharmacy not in adjacency.get(pair[1], []):
+        return None
+    return [manufacturer, pair[0], pair[1], pharmacy]
+
+
+def _visited_source_candidates(
+    events_df: pd.DataFrame,
+    batch_id: str,
+    node_roles: dict[str, str],
+    preferred_nodes: set[str],
+) -> list[str]:
+    """Find distributor or warehouse source candidates already in a batch trail."""
+    batch_events = _ordered_batch_events(events_df, batch_id)
+    seen: list[str] = []
+    for node_id in batch_events["node_id"].astype(str):
+        if node_id in seen:
+            continue
+        if node_roles.get(node_id) in {"distributor", "warehouse"}:
+            seen.append(node_id)
+    preferred = [node_id for node_id in seen if node_id in preferred_nodes]
+    return preferred or seen
+
+
+def _candidate_batches_with_sources(
+    batch_ids: list[str],
+    events_df: pd.DataFrame,
+    node_roles: dict[str, str],
+    preferred_nodes: set[str],
+) -> dict[str, list[str]]:
+    """Map batch IDs to viable true-source nodes already present in their trail."""
+    result: dict[str, list[str]] = {}
+    for batch_id in batch_ids:
+        candidates = _visited_source_candidates(
+            events_df,
+            batch_id,
+            node_roles,
+            preferred_nodes,
+        )
+        if candidates:
+            result[batch_id] = candidates
+    return result
+
+
+def _all_paths_to_final(
+    source: str,
+    final_node: str,
+    node_count: int,
+    adjacency: dict[str, list[str]],
+) -> list[list[str]]:
+    """Enumerate short acyclic paths from source to the same final node."""
+    paths: list[list[str]] = []
+
+    def visit(path: list[str]) -> None:
+        if len(path) == node_count:
+            if path[-1] == final_node:
+                paths.append(path.copy())
+            return
+        for next_node in adjacency.get(path[-1], []):
+            if next_node in path:
+                continue
+            visit(path + [next_node])
+
+    visit([source])
+    return paths
+
+
+def _choose_same_length_alternate_path(
+    events_df: pd.DataFrame,
+    batch_id: str,
+    adjacency: dict[str, list[str]],
+    rng: np.random.Generator,
+    required_node: str | None = None,
+    required_pair: tuple[str, str] | None = None,
+) -> list[str] | None:
+    """Choose a valid same-length alternate path that preserves the final node."""
+    current_path = _current_batch_path(events_df, batch_id)
+    if len(current_path) < 2:
+        return None
+    candidates = [
+        path
+        for path in _all_paths_to_final(
+            current_path[0],
+            current_path[-1],
+            len(current_path),
+            adjacency,
+        )
+        if path != current_path
+    ]
+    if required_node is not None:
+        candidates = [path for path in candidates if required_node in path[1:-1]]
+    if required_pair is not None:
+        candidates = [
+            path for path in candidates if _path_contains_pair(path, required_pair)
+        ]
+    if not candidates:
+        return None
+    return list(candidates[int(rng.integers(0, len(candidates)))])
+
+
+def _rewrite_batch_path_preserving_events(
+    events_df: pd.DataFrame,
+    batch_id: str,
+    new_path: list[str],
+    edge_lookup: dict[tuple[str, str], dict[str, Any]],
+    config: dict[str, Any],
+    rng: np.random.Generator,
+) -> pd.DataFrame:
+    """Rewrite transfer node references while preserving event count and order."""
+    updated = events_df.copy()
+    batch_events = _ordered_batch_events(updated, batch_id)
+    dispatches = batch_events.loc[batch_events["event_type"] == "dispatched"]
+    if len(dispatches) != len(new_path) - 1:
+        return updated
+
+    manufactured_indices = batch_events.loc[
+        batch_events["event_type"] == "manufactured",
+        "_row_index",
+    ]
+    if not manufactured_indices.empty:
+        updated.loc[manufactured_indices, "node_id"] = new_path[0]
+        updated.loc[manufactured_indices, "related_node_id"] = ""
+
+    for transfer_index, dispatch in enumerate(dispatches.to_dict("records")):
+        source = new_path[transfer_index]
+        target = new_path[transfer_index + 1]
+        edge = edge_lookup[(source, target)]
+        transport_mode = str(edge["transport_mode"])
+        shipment_id = str(dispatch["shipment_id"])
+        dispatch_index = dispatch["_row_index"]
+        updated.loc[dispatch_index, "node_id"] = source
+        updated.loc[dispatch_index, "related_node_id"] = target
+        updated.loc[dispatch_index, "temperature_c"] = _event_temperature(
+            config,
+            rng,
+            transport_mode,
+        )
+
+        shipment_events = batch_events.loc[
+            batch_events["shipment_id"].fillna("").astype(str) == shipment_id
+        ]
+        receipt_indices = shipment_events.loc[
+            shipment_events["event_type"] == "received",
+            "_row_index",
+        ]
+        if not receipt_indices.empty:
+            updated.loc[receipt_indices, "node_id"] = target
+            updated.loc[receipt_indices, "related_node_id"] = source
+            updated.loc[receipt_indices, "temperature_c"] = _event_temperature(
+                config,
+                rng,
+                transport_mode,
+            )
+
+        inspection_indices = shipment_events.loc[
+            shipment_events["event_type"] == "inspected",
+            "_row_index",
+        ]
+        if not inspection_indices.empty:
+            updated.loc[inspection_indices, "node_id"] = target
+            updated.loc[inspection_indices, "related_node_id"] = ""
+
+    dispensed_indices = batch_events.loc[
+        batch_events["event_type"] == "dispensed",
+        "_row_index",
+    ]
+    if not dispensed_indices.empty:
+        updated.loc[dispensed_indices, "node_id"] = new_path[-1]
+        updated.loc[dispensed_indices, "related_node_id"] = ""
+
+    return updated
+
+
+def _find_collusion_pair_from_events(
+    edges_df: pd.DataFrame,
+    events_df: pd.DataFrame,
+    node_roles: dict[str, str],
+    adjacency: dict[str, list[str]],
+    rng: np.random.Generator,
+    min_shared_batches: int,
+) -> tuple[str, str] | None:
+    """Choose a distributor-warehouse pair that appears in clean journeys."""
+    valid_pairs = {
+        (str(edge["source"]), str(edge["target"]))
+        for edge in edges_df.to_dict("records")
+        if str(edge["source_role"]) == "distributor"
+        and str(edge["target_role"]) == "warehouse"
+        and any(
+            path[:2] == [str(edge["source"]), str(edge["target"])]
+            for path in _candidate_paths_to_pharmacy(
+                str(edge["source"]),
+                node_roles,
+                adjacency,
+            )
+        )
+    }
+    batch_paths = [
+        _current_batch_path(events_df, str(batch_id))
+        for batch_id in sorted(events_df["batch_id"].astype(str).unique())
+    ]
+    candidates = [
+        (
+            sum(
+                _same_length_path_with_pair(path, pair, adjacency) is not None
+                for path in batch_paths
+            ),
+            pair,
+        )
+        for pair in valid_pairs
+    ]
+    feasible = [
+        (count, pair) for count, pair in candidates if int(count) >= min_shared_batches
+    ]
+    if not feasible:
+        return _find_collusion_pair(edges_df, node_roles, adjacency, rng)
+    max_count = max(count for count, _ in feasible)
+    best_pairs = sorted(pair for count, pair in feasible if count == max_count)
+    return best_pairs[int(rng.integers(0, len(best_pairs)))]
+
+
+def _apply_moderate_delay(
+    events_df: pd.DataFrame,
+    batch_id: str,
+    config: dict[str, Any],
+    rng: np.random.Generator,
+) -> pd.DataFrame:
+    """Apply a benign downstream delay while preserving timestamp order."""
+    updated = events_df.copy()
+    batch_events = _ordered_batch_events(updated, batch_id)
+    candidates = batch_events.loc[batch_events["event_type"] != "manufactured"]
+    if candidates.empty:
+        return updated
+    anchor = candidates.iloc[int(rng.integers(0, len(candidates)))]
+    delay = _random_hours(rng, config["attacks"]["moderate_delay_hours"])
+    affected = batch_events.loc[batch_events["_timestamp"] >= anchor["_timestamp"]]
+    shifted = pd.to_datetime(updated.loc[affected["_row_index"], "timestamp"]) + delay
+    updated.loc[affected["_row_index"], "timestamp"] = shifted.dt.strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
+    return updated
+
+
+def _apply_serialization_reissue(
+    batches_df: pd.DataFrame,
+    batch_id: str,
+    genuine_batch_ids: list[str],
+    rng: np.random.Generator,
+) -> pd.DataFrame:
+    """Give a genuine batch a legitimate duplicate serialization reference."""
+    updated = batches_df.copy()
+    candidates = [candidate for candidate in genuine_batch_ids if candidate != batch_id]
+    if not candidates:
+        return updated
+    donor_id = str(rng.choice(sorted(candidates)))
+    donor_serial = str(
+        updated.loc[updated["batch_id"] == donor_id, "serialization_id"].iloc[0]
+    )
+    updated.loc[updated["batch_id"] == batch_id, "serialization_id"] = donor_serial
+    return updated
+
+
 def _replace_batch_events(
     events_df: pd.DataFrame,
     batch_id: str,
@@ -588,6 +888,59 @@ def _check_no_raw_label_columns(*dataframes: pd.DataFrame) -> None:
             raise ValueError(f"Raw data contains label leakage columns: {sorted(leaked)}")
 
 
+def _audit_event_count_overlap(
+    events_df: pd.DataFrame,
+    labels_batches_df: pd.DataFrame,
+) -> None:
+    """Reject attacked data if event counts perfectly reveal authenticity."""
+    event_counts = events_df.groupby("batch_id").size().rename("event_count")
+    audit = labels_batches_df.merge(
+        event_counts,
+        left_on="batch_id",
+        right_index=True,
+        how="left",
+        validate="one_to_one",
+    )
+    if audit["event_count"].isna().any():
+        raise ValueError("Some labeled batches have no events for event-count audit.")
+
+    counterfeit_counts = audit.loc[
+        audit["batch_authenticity"] == "counterfeit",
+        "event_count",
+    ].astype(int)
+    genuine_counts = audit.loc[
+        audit["batch_authenticity"] == "genuine",
+        "event_count",
+    ].astype(int)
+    if len(counterfeit_counts) >= 30 and counterfeit_counts.nunique() < 3:
+        raise ValueError("Counterfeit event_count must have at least three values.")
+    if len(genuine_counts) >= 30 and genuine_counts.nunique() < 3:
+        raise ValueError("Genuine event_count must have at least three values.")
+
+    genuine_values = set(genuine_counts.tolist())
+    counterfeit_values = set(counterfeit_counts.tolist())
+    if not genuine_values.intersection(counterfeit_values):
+        raise ValueError("Counterfeit and genuine event_count values must overlap.")
+
+    overlap_count = int(counterfeit_counts.isin(genuine_values).sum())
+    required_overlap = int(math.ceil(0.8 * len(counterfeit_counts)))
+    if overlap_count < required_overlap:
+        raise ValueError(
+            "At least 80% of counterfeit batches must share an event_count "
+            "with genuine batches."
+        )
+
+    y_true = (
+        audit["batch_authenticity"].map({"genuine": 0, "counterfeit": 1}).astype(int)
+    )
+    counts = audit["event_count"].astype(float)
+    for threshold in sorted(counts.unique()):
+        low_positive = (counts <= threshold).astype(int)
+        high_positive = (counts >= threshold).astype(int)
+        if low_positive.equals(y_true) or high_positive.equals(y_true):
+            raise ValueError("event_count perfectly separates batch authenticity.")
+
+
 def inject_attacks(
     nodes_df: pd.DataFrame,
     edges_df: pd.DataFrame,
@@ -630,7 +983,14 @@ def inject_attacks(
         float(attacks_config["collusion_rate"]),
     )
     collusion_pair = (
-        _find_collusion_pair(edges_df, node_roles, adjacency, rng)
+        _find_collusion_pair_from_events(
+            edges_df,
+            attacked_events,
+            node_roles,
+            adjacency,
+            rng,
+            max(int(attacks_config["collusion_min_shared_batches"]), collusion_count),
+        )
         if collusion_count > 0
         else None
     )
@@ -651,7 +1011,58 @@ def inject_attacks(
         float(attacks_config["counterfeit_batch_rate"]),
     )
     batch_ids = attacked_batches["batch_id"].astype(str).tolist()
-    counterfeit_batch_ids = set(_sample(batch_ids, counterfeit_count, rng))
+    source_candidates_by_batch = _candidate_batches_with_sources(
+        batch_ids,
+        attacked_events,
+        node_roles,
+        compromised_nodes,
+    )
+    preferred_counterfeit_candidates = [
+        batch_id
+        for batch_id, candidates in source_candidates_by_batch.items()
+        if set(candidates).intersection(compromised_nodes)
+    ]
+    fallback_counterfeit_candidates = [
+        batch_id
+        for batch_id in batch_ids
+        if batch_id not in preferred_counterfeit_candidates
+    ]
+    collusion_seed_batch_ids: set[str] = set()
+    if collusion_pair is not None and collusion_count > 0:
+        collusion_seed_candidates = [
+            batch_id
+            for batch_id in preferred_counterfeit_candidates
+            if _same_length_path_with_pair(
+                _current_batch_path(attacked_events, batch_id),
+                collusion_pair,
+                adjacency,
+            )
+            is not None
+        ]
+        collusion_seed_batch_ids = set(
+            _sample(
+                collusion_seed_candidates,
+                min(collusion_count, counterfeit_count),
+                rng,
+            )
+        )
+
+    counterfeit_batch_ids = set(collusion_seed_batch_ids)
+    remaining_preferred_candidates = [
+        batch_id
+        for batch_id in preferred_counterfeit_candidates
+        if batch_id not in counterfeit_batch_ids
+    ]
+    counterfeit_batch_ids.update(
+        _sample(
+            remaining_preferred_candidates,
+            counterfeit_count - len(counterfeit_batch_ids),
+            rng,
+        )
+    )
+    if len(counterfeit_batch_ids) < counterfeit_count:
+        needed = counterfeit_count - len(counterfeit_batch_ids)
+        counterfeit_batch_ids.update(_sample(fallback_counterfeit_candidates, needed, rng))
     if not counterfeit_batch_ids:
         labels = _make_labels(
             nodes_df,
@@ -687,44 +1098,92 @@ def inject_attacks(
 
     collusion_batch_ids: set[str] = set()
     if collusion_pair is not None and collusion_count > 0:
+        collusion_candidates = [
+            batch_id
+            for batch_id in sorted(counterfeit_batch_ids)
+            if _same_length_path_with_pair(
+                _current_batch_path(attacked_events, batch_id),
+                collusion_pair,
+                adjacency,
+            )
+            is not None
+        ]
         collusion_batch_ids = set(
-            _sample(sorted(counterfeit_batch_ids), collusion_count, rng)
+            _sample(collusion_candidates, collusion_count, rng)
         )
         for node_id in collusion_pair:
             _add_category(node_categories, node_id, "collusion")
 
     path_assignments: dict[str, list[str]] = {}
-    source_candidates = [
-        node_id
-        for node_id in sorted(compromised_nodes)
-        if _candidate_paths_to_pharmacy(node_id, node_roles, adjacency)
-    ]
-    if not source_candidates and compromised_nodes:
-        source_candidates = sorted(compromised_nodes)
+    subtle_count = min(
+        int(attacks_config["subtle_counterfeit_min_count"]),
+        len(counterfeit_batch_ids),
+    )
+    subtle_batch_ids = set(_sample(sorted(counterfeit_batch_ids), subtle_count, rng))
 
     for batch_id in sorted(counterfeit_batch_ids):
         if batch_id in collusion_batch_ids and collusion_pair is not None:
-            source = collusion_pair[0]
-            path = _choose_path(
-                source,
-                node_roles,
+            collusion_path = _same_length_path_with_pair(
+                _current_batch_path(attacked_events, batch_id),
+                collusion_pair,
                 adjacency,
-                rng,
-                required_prefix=collusion_pair,
             )
+            if collusion_path is None:
+                raise ValueError(f"No collusion path available for {batch_id}.")
+            attacked_events = _rewrite_batch_path_preserving_events(
+                attacked_events,
+                batch_id,
+                collusion_path,
+                edge_lookup,
+                config,
+                rng,
+            )
+            source = collusion_pair[0]
         else:
-            source = str(rng.choice(source_candidates))
-            path = _choose_path(source, node_roles, adjacency, rng)
+            source_options = [
+                node_id
+                for node_id in source_candidates_by_batch.get(batch_id, [])
+                if node_id in compromised_nodes
+            ]
+            if not source_options:
+                for required_node in _sample(sorted(compromised_nodes), len(compromised_nodes), rng):
+                    alternate_path = _choose_same_length_alternate_path(
+                        attacked_events,
+                        batch_id,
+                        adjacency,
+                        rng,
+                        required_node=required_node,
+                    )
+                    if alternate_path is None:
+                        continue
+                    attacked_events = _rewrite_batch_path_preserving_events(
+                        attacked_events,
+                        batch_id,
+                        alternate_path,
+                        edge_lookup,
+                        config,
+                        rng,
+                    )
+                    source_options = [required_node]
+                    break
+            if not source_options:
+                source_options = source_candidates_by_batch.get(batch_id, [])
+            if not source_options:
+                raise ValueError(f"No viable source node in batch trail for {batch_id}.")
+            source = str(rng.choice(sorted(source_options)))
 
-        if path is None:
-            raise ValueError(f"No valid downstream path for source node {source}.")
-
+        path = _current_batch_path(attacked_events, batch_id)
+        if source not in path:
+            raise ValueError(f"True source {source} is not present in batch {batch_id}.")
         true_sources[batch_id] = source
         path_assignments[batch_id] = path
         _add_category(batch_categories, batch_id, "source_injection")
         _add_category(node_categories, source, "source_candidate")
-        for edge_id in _path_edge_ids(path[:2], edge_lookup):
-            _add_category(edge_categories, edge_id, "source_injection")
+        source_index = path.index(source)
+        if source_index < len(path) - 1:
+            edge_id = pair_to_edge_id.get((path[source_index], path[source_index + 1]))
+            if edge_id is not None:
+                _add_category(edge_categories, edge_id, "source_injection")
 
     for batch_id in sorted(counterfeit_batch_ids):
         clone_serial = _choose_clone_serial(
@@ -743,22 +1202,45 @@ def inject_attacks(
         float(attacks_config["route_deviation_rate"]),
     )
     route_batch_ids: set[str] = set()
-    for batch_id in _sample(sorted(counterfeit_batch_ids), len(counterfeit_batch_ids), rng):
+    subtle_protected = set(subtle_batch_ids)
+    non_subtle_counterfeits = sorted(counterfeit_batch_ids - subtle_protected)
+    genuine_candidates = [
+        batch_id for batch_id in batch_ids if batch_id not in counterfeit_batch_ids
+    ]
+    genuine_route_target = min(
+        int(attacks_config["genuine_route_deviation_min_count"]),
+        route_count,
+        len(genuine_candidates),
+    )
+    counterfeit_route_target = min(
+        max(0, route_count - genuine_route_target),
+        len(non_subtle_counterfeits),
+    )
+    for batch_id in _sample(non_subtle_counterfeits, len(non_subtle_counterfeits), rng):
         if len(route_batch_ids) >= route_count:
             break
-        source = true_sources[batch_id]
-        current_path = path_assignments[batch_id]
-        required_prefix = collusion_pair if batch_id in collusion_batch_ids else None
-        alternate_path = _choose_alternate_path(
-            source,
-            current_path,
-            node_roles,
+        if len(route_batch_ids) >= counterfeit_route_target:
+            break
+        required_pair = collusion_pair if batch_id in collusion_batch_ids else None
+        alternate_path = _choose_same_length_alternate_path(
+            attacked_events,
+            batch_id,
             adjacency,
             rng,
-            required_prefix=required_prefix,
+            required_node=true_sources[batch_id],
+            required_pair=required_pair,
         )
         if alternate_path is None:
             continue
+        current_path = path_assignments[batch_id]
+        attacked_events = _rewrite_batch_path_preserving_events(
+            attacked_events,
+            batch_id,
+            alternate_path,
+            edge_lookup,
+            config,
+            rng,
+        )
         route_batch_ids.add(batch_id)
         path_assignments[batch_id] = alternate_path
         _add_category(batch_categories, batch_id, "route_deviation")
@@ -776,22 +1258,48 @@ def inject_attacks(
             },
         )
 
-    shipment_number = _next_shipment_number(attacked_events)
-    for batch_id in sorted(counterfeit_batch_ids):
-        source = true_sources[batch_id]
-        path = path_assignments[batch_id]
-        start_time = _event_start_time(attacked_events, batch_id) + pd.Timedelta(hours=2)
-        new_rows, shipment_number = _rebuild_events_from_source(
+    genuine_route_batch_ids: set[str] = set()
+    remaining_route_count = route_count - len(route_batch_ids)
+    for batch_id in _sample(genuine_candidates, len(genuine_candidates), rng):
+        if len(genuine_route_batch_ids) >= remaining_route_count:
+            break
+        alternate_path = _choose_same_length_alternate_path(
+            attacked_events,
             batch_id,
-            source,
-            path,
-            start_time,
+            adjacency,
+            rng,
+        )
+        if alternate_path is None:
+            continue
+        current_path = _current_batch_path(attacked_events, batch_id)
+        attacked_events = _rewrite_batch_path_preserving_events(
+            attacked_events,
+            batch_id,
+            alternate_path,
             edge_lookup,
             config,
             rng,
-            shipment_number,
         )
-        attacked_events = _replace_batch_events(attacked_events, batch_id, new_rows)
+        genuine_route_batch_ids.add(batch_id)
+        _add_category(batch_categories, batch_id, "benign_noise")
+        for edge_id in _path_edge_ids(alternate_path, edge_lookup):
+            _add_category(edge_categories, edge_id, "benign_alternate_route")
+        _add_manifest(
+            manifest_rows,
+            attack_type="route_deviation",
+            batch_id=batch_id,
+            affected_node_id=alternate_path[-1],
+            details={
+                "original_path": current_path,
+                "modified_path": alternate_path,
+                "benign": True,
+                "irregularity_type": "valid_alternate_route",
+            },
+        )
+
+    for batch_id in sorted(counterfeit_batch_ids):
+        source = true_sources[batch_id]
+        path = path_assignments[batch_id]
         _add_manifest(
             manifest_rows,
             attack_type="counterfeit_source",
@@ -821,11 +1329,20 @@ def inject_attacks(
         len(attacked_batches),
         float(attacks_config["duplicate_scan_rate"]),
     )
-    duplicate_candidates = sorted(counterfeit_batch_ids) + [
-        batch_id for batch_id in batch_ids if batch_id not in counterfeit_batch_ids
-    ]
-    duplicate_batch_ids = _sample(duplicate_candidates, duplicate_count, rng)
-    for batch_id in duplicate_batch_ids:
+    duplicate_counterfeit_target = min(
+        duplicate_count,
+        int(attacks_config["counterfeit_duplicate_scan_max_count"]),
+        len(non_subtle_counterfeits),
+    )
+    duplicate_counterfeit_batch_ids = set(
+        _sample(non_subtle_counterfeits, duplicate_counterfeit_target, rng)
+    )
+    duplicate_genuine_target = max(0, duplicate_count - len(duplicate_counterfeit_batch_ids))
+    duplicate_genuine_batch_ids = set(
+        _sample(genuine_candidates, duplicate_genuine_target, rng)
+    )
+    for batch_id in sorted(duplicate_counterfeit_batch_ids | duplicate_genuine_batch_ids):
+        is_counterfeit_duplicate = batch_id in duplicate_counterfeit_batch_ids
         attacked_events = _add_neutral_scan_event(
             attacked_events,
             batch_id,
@@ -833,23 +1350,50 @@ def inject_attacks(
             config,
             rng,
             int(attacks_config["duplicate_scan_time_window_minutes"]),
-            same_region=False,
+            same_region=not is_counterfeit_duplicate,
         )
-        _add_category(batch_categories, batch_id, "duplicate_scan")
+        _add_category(
+            batch_categories,
+            batch_id,
+            "duplicate_scan" if is_counterfeit_duplicate else "benign_noise",
+        )
         _add_manifest(
             manifest_rows,
             attack_type="duplicate_scan",
             batch_id=batch_id,
             source_node_id=true_sources.get(batch_id, ""),
-            details={"time_window_minutes": attacks_config["duplicate_scan_time_window_minutes"]},
+            details={
+                "time_window_minutes": attacks_config["duplicate_scan_time_window_minutes"],
+                "benign": not is_counterfeit_duplicate,
+            },
         )
 
     custody_count = _rate_count(
         len(attacked_batches),
         float(attacks_config["custody_break_rate"]),
     )
-    custody_batch_ids = _sample(sorted(counterfeit_batch_ids), custody_count, rng)
-    for batch_id in custody_batch_ids:
+    custody_counterfeit_target = min(
+        custody_count,
+        int(attacks_config["counterfeit_custody_break_target_count"]),
+        len(non_subtle_counterfeits),
+    )
+    custody_genuine_target = min(
+        max(0, custody_count - custody_counterfeit_target),
+        int(attacks_config["genuine_custody_break_target_count"]),
+        len(genuine_candidates),
+    )
+    if custody_counterfeit_target + custody_genuine_target < custody_count:
+        custody_genuine_target = min(
+            len(genuine_candidates),
+            custody_genuine_target
+            + custody_count
+            - custody_counterfeit_target
+            - custody_genuine_target,
+        )
+    custody_counterfeit_batch_ids: set[str] = set()
+    for batch_id in _sample(non_subtle_counterfeits, len(non_subtle_counterfeits), rng):
+        if len(custody_counterfeit_batch_ids) >= custody_counterfeit_target:
+            break
         attacked_events, removed_event_id = _remove_custody_event(
             attacked_events,
             batch_id,
@@ -858,6 +1402,7 @@ def inject_attacks(
         )
         if not removed_event_id:
             continue
+        custody_counterfeit_batch_ids.add(batch_id)
         _add_category(batch_categories, batch_id, "custody_break")
         _add_manifest(
             manifest_rows,
@@ -867,28 +1412,80 @@ def inject_attacks(
             details={"removed_event_id": removed_event_id},
         )
 
+    custody_genuine_batch_ids: set[str] = set()
+    for batch_id in _sample(genuine_candidates, len(genuine_candidates), rng):
+        if len(custody_genuine_batch_ids) >= custody_genuine_target:
+            break
+        attacked_events, removed_event_id = _remove_custody_event(
+            attacked_events,
+            batch_id,
+            "",
+            rng,
+        )
+        if not removed_event_id:
+            continue
+        custody_genuine_batch_ids.add(batch_id)
+        _add_category(batch_categories, batch_id, "benign_noise")
+        _add_manifest(
+            manifest_rows,
+            attack_type="custody_break",
+            batch_id=batch_id,
+            details={
+                "removed_event_id": removed_event_id,
+                "benign": True,
+                "irregularity_type": "benign_administrative_missing_handover",
+            },
+        )
+
     benign_count = _rate_count(
         len(attacked_batches),
         float(attacks_config["noise_rate"]),
     )
-    genuine_candidates = [batch_id for batch_id in batch_ids if batch_id not in counterfeit_batch_ids]
     benign_batch_ids = _sample(genuine_candidates, benign_count, rng)
-    for batch_id in benign_batch_ids:
-        attacked_events = _add_neutral_scan_event(
-            attacked_events,
-            batch_id,
-            nodes_df,
-            config,
-            rng,
-            int(attacks_config["benign_rescan_time_window_minutes"]),
-            same_region=True,
-        )
+    benign_types = [
+        "optional_extra_inspection",
+        "same_region_verification_rescan",
+        "moderate_delay",
+        "serialization_correction_reissue",
+    ]
+    for index, batch_id in enumerate(benign_batch_ids):
+        irregularity_type = benign_types[index % len(benign_types)]
+        if irregularity_type in {
+            "optional_extra_inspection",
+            "same_region_verification_rescan",
+        }:
+            attacked_events = _add_neutral_scan_event(
+                attacked_events,
+                batch_id,
+                nodes_df,
+                config,
+                rng,
+                int(attacks_config["benign_rescan_time_window_minutes"]),
+                same_region=True,
+            )
+        elif irregularity_type == "moderate_delay":
+            attacked_events = _apply_moderate_delay(
+                attacked_events,
+                batch_id,
+                config,
+                rng,
+            )
+        else:
+            attacked_batches = _apply_serialization_reissue(
+                attacked_batches,
+                batch_id,
+                genuine_candidates,
+                rng,
+            )
         _add_category(batch_categories, batch_id, "benign_noise")
         _add_manifest(
             manifest_rows,
             attack_type="benign_noise",
             batch_id=batch_id,
-            details={"time_window_minutes": attacks_config["benign_rescan_time_window_minutes"]},
+            details={
+                "time_window_minutes": attacks_config["benign_rescan_time_window_minutes"],
+                "irregularity_type": irregularity_type,
+            },
         )
 
     attacked_events = _finalize_events(attacked_events)
@@ -918,6 +1515,7 @@ def inject_attacks(
     )
 
     _check_no_raw_label_columns(nodes_df, edges_df, attacked_batches, attacked_events)
+    _audit_event_count_overlap(attacked_events, labels_batches)
     return (
         attacked_batches,
         attacked_events,

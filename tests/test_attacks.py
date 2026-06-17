@@ -303,3 +303,178 @@ def test_complete_generator_twice_does_not_accumulate_attacks(
 
     pd.testing.assert_series_equal(first_counts.sort_index(), second_counts.sort_index())
     assert len(saved_manifest) == len(second_outputs["attack_manifest"])
+
+
+@pytest.fixture(scope="module")
+def default_attack_fixture() -> dict[str, Any]:
+    config = load_config()
+    nodes, edges = generate_topology(config)
+    batches = generate_batches(nodes, config)
+    events = generate_events(batches, nodes, edges, config)
+    outputs = inject_attacks(nodes, edges, batches, events, config)
+    return {
+        "config": config,
+        "nodes": nodes,
+        "edges": edges,
+        "batches": batches,
+        "events": events,
+        "attacked_batches": outputs[0],
+        "attacked_events": outputs[1],
+        "labels_batches": outputs[3],
+        "attack_manifest": outputs[5],
+    }
+
+
+def test_default_event_count_overlap_audit_conditions(
+    default_attack_fixture: dict[str, Any],
+) -> None:
+    labels = default_attack_fixture["labels_batches"]
+    event_counts = (
+        default_attack_fixture["attacked_events"]
+        .groupby("batch_id")
+        .size()
+        .rename("event_count")
+    )
+    audit = labels.merge(
+        event_counts,
+        left_on="batch_id",
+        right_index=True,
+        validate="one_to_one",
+    )
+    counterfeit_counts = audit.loc[
+        audit["batch_authenticity"] == "counterfeit",
+        "event_count",
+    ].astype(int)
+    genuine_counts = audit.loc[
+        audit["batch_authenticity"] == "genuine",
+        "event_count",
+    ].astype(int)
+
+    genuine_values = set(genuine_counts)
+    assert counterfeit_counts.nunique() >= 3
+    assert genuine_counts.nunique() >= 3
+    assert set(counterfeit_counts).intersection(genuine_values)
+    assert counterfeit_counts.isin(genuine_values).mean() >= 0.8
+
+    y_true = audit["batch_authenticity"].map({"genuine": 0, "counterfeit": 1})
+    for threshold in sorted(audit["event_count"].unique()):
+        assert not (audit["event_count"].le(threshold).astype(int).equals(y_true))
+        assert not (audit["event_count"].ge(threshold).astype(int).equals(y_true))
+
+
+def test_default_subtle_counterfeits_preserve_event_count(
+    default_attack_fixture: dict[str, Any],
+) -> None:
+    config = default_attack_fixture["config"]
+    labels = default_attack_fixture["labels_batches"]
+    original_counts = default_attack_fixture["events"].groupby("batch_id").size()
+    attacked_counts = default_attack_fixture["attacked_events"].groupby("batch_id").size()
+    genuine_counts = attacked_counts.loc[
+        labels.loc[labels["batch_authenticity"] == "genuine", "batch_id"]
+    ]
+
+    subtle = labels.loc[
+        (labels["batch_authenticity"] == "counterfeit")
+        & ~labels["attack_types"].str.contains(
+            "custody_break|route_deviation|duplicate_scan",
+            regex=True,
+        )
+    ]
+
+    assert len(subtle) >= int(config["attacks"]["subtle_counterfeit_min_count"])
+    assert (
+        attacked_counts.loc[subtle["batch_id"]]
+        == original_counts.loc[subtle["batch_id"]]
+    ).all()
+    assert attacked_counts.loc[subtle["batch_id"]].isin(set(genuine_counts)).all()
+
+
+def test_default_genuine_hard_negatives_are_distributed(
+    default_attack_fixture: dict[str, Any],
+) -> None:
+    config = default_attack_fixture["config"]
+    labels = default_attack_fixture["labels_batches"].set_index("batch_id")
+    manifest = default_attack_fixture["attack_manifest"]
+    genuine_manifest = manifest.loc[
+        manifest["batch_id"].isin(
+            labels.index[labels["batch_authenticity"] == "genuine"]
+        )
+    ]
+    hard_negative_ids = set(genuine_manifest["batch_id"])
+    irregularity_types = {
+        json.loads(details).get("irregularity_type")
+        for details in genuine_manifest["details"]
+    }
+
+    assert len(hard_negative_ids) >= int(
+        config["attacks"]["genuine_hard_negative_min_count"]
+    )
+    assert {
+        "optional_extra_inspection",
+        "same_region_verification_rescan",
+        "moderate_delay",
+        "valid_alternate_route",
+        "benign_administrative_missing_handover",
+        "serialization_correction_reissue",
+    }.issubset(irregularity_types)
+    assert (
+        labels.loc[list(hard_negative_ids), "batch_authenticity"] == "genuine"
+    ).all()
+
+
+def test_default_manifest_preserves_configured_attack_counts(
+    default_attack_fixture: dict[str, Any],
+) -> None:
+    config = default_attack_fixture["config"]
+    manifest_counts = default_attack_fixture["attack_manifest"][
+        "attack_type"
+    ].value_counts()
+    total_batches = int(config["generator"]["num_batches"])
+
+    assert manifest_counts["counterfeit_source"] == _rate_count(
+        total_batches,
+        float(config["attacks"]["counterfeit_batch_rate"]),
+    )
+    assert manifest_counts["duplicate_scan"] == _rate_count(
+        total_batches,
+        float(config["attacks"]["duplicate_scan_rate"]),
+    )
+    assert manifest_counts["custody_break"] == _rate_count(
+        total_batches,
+        float(config["attacks"]["custody_break_rate"]),
+    )
+    assert manifest_counts["route_deviation"] == _rate_count(
+        total_batches,
+        float(config["attacks"]["route_deviation_rate"]),
+    )
+    assert manifest_counts["collusion"] == _rate_count(
+        total_batches,
+        float(config["attacks"]["collusion_rate"]),
+    )
+    assert manifest_counts["benign_noise"] == _rate_count(
+        total_batches,
+        float(config["attacks"]["noise_rate"]),
+    )
+
+
+def test_default_true_sources_timestamps_and_pharmacy_endings(
+    default_attack_fixture: dict[str, Any],
+) -> None:
+    nodes = default_attack_fixture["nodes"]
+    events = default_attack_fixture["attacked_events"]
+    labels = default_attack_fixture["labels_batches"]
+    node_roles = nodes.set_index("node_id")["role"].to_dict()
+
+    for label in labels.loc[
+        labels["batch_authenticity"] == "counterfeit"
+    ].to_dict("records"):
+        batch_events = events.loc[events["batch_id"] == label["batch_id"]]
+        assert label["true_source_node_id"] in set(batch_events["node_id"])
+
+    for batch_id, batch_events in events.groupby("batch_id"):
+        ordered = batch_events.copy()
+        ordered["timestamp"] = pd.to_datetime(ordered["timestamp"])
+        ordered = ordered.sort_values("timestamp")
+        assert ordered["timestamp"].is_monotonic_increasing
+        assert ordered.iloc[-1]["event_type"] == "dispensed"
+        assert node_roles[ordered.iloc[-1]["node_id"]] == "pharmacy"

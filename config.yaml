@@ -110,6 +110,15 @@ attacks:
   benign_rescan_time_window_minutes: 180
   collusion_min_shared_batches: 3
   inspection_priority_max: 3
+  subtle_counterfeit_min_count: 30
+  counterfeit_duplicate_scan_max_count: 30
+  counterfeit_custody_break_target_count: 45
+  genuine_custody_break_target_count: 35
+  genuine_route_deviation_min_count: 10
+  genuine_hard_negative_min_count: 60
+  moderate_delay_hours:
+    min: 12
+    max: 72
 
 ledger:
   sqlite_path: "data/ledger.sqlite"
