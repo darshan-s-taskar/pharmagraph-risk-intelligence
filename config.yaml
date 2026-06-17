@@ -44,6 +44,59 @@ generator:
     - rail
     - air
     - cold_chain
+  drug_catalog:
+    - Paracetamol
+    - Amoxicillin
+    - Azithromycin
+    - Metformin
+    - Atorvastatin
+    - Omeprazole
+    - Cetirizine
+    - Ibuprofen
+    - Losartan
+    - Amlodipine
+    - Pantoprazole
+    - Ciprofloxacin
+    - Doxycycline
+    - Insulin
+    - Salbutamol
+    - Cefixime
+    - Aspirin
+    - Levothyroxine
+    - Hydroxychloroquine
+    - Vitamin_D3
+  batch_quantity:
+    min: 100
+    max: 10000
+  journey:
+    min_hops: 3
+    max_hops: 4
+    start_date: "2025-01-01"
+    max_start_day_offset: 180
+    expiry_months:
+      min: 12
+      max: 36
+    dispatch_delay_hours:
+      min: 4
+      max: 48
+    handling_delay_hours:
+      min: 6
+      max: 72
+    dispense_delay_hours:
+      min: 12
+      max: 168
+    inspection_probability: 0.15
+    inspection_delay_hours:
+      min: 1
+      max: 6
+    scan_count: 1
+    temperature_c:
+      cold_chain:
+        min: 2
+        max: 8
+      ambient:
+        min: 15
+        max: 30
 
 attacks:
   compromised_node_rate: 0.05
