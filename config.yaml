@@ -147,6 +147,35 @@ splits:
 models:
   baseline:
     random_state: 42
+    selection_metric: "f1"
+    class_weight: "balanced"
+    threshold_candidates:
+      - 0.20
+      - 0.25
+      - 0.30
+      - 0.35
+      - 0.40
+      - 0.45
+      - 0.50
+      - 0.55
+      - 0.60
+      - 0.65
+      - 0.70
+      - 0.75
+      - 0.80
+    rules_threshold_candidates:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+    difficulty_gate:
+      too_hard_below: 0.55
+      target_min: 0.70
+      target_max: 0.90
+      too_easy_above: 0.97
   gnn:
     architecture: "graphsage"
     hidden_dim: 64
