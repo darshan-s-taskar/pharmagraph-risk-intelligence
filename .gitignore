@@ -4,14 +4,13 @@ __pycache__/
 .pytest_cache/
 .env
 
-data/*.csv
-data/*.sqlite
-data/*.db
+# All generated project data
+data/*
+!data/.gitkeep
+
+# Generated results
 results/*
 !results/.gitkeep
 
 .ipynb_checkpoints/
 .DS_Store
-
-echo data/*.pt>>.gitignore
-echo data/*.json>>.gitignore
