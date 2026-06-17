@@ -12,3 +12,6 @@ results/*
 
 .ipynb_checkpoints/
 .DS_Store
+
+echo data/*.pt>>.gitignore
+echo data/*.json>>.gitignore
