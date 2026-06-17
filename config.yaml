@@ -106,6 +106,10 @@ attacks:
   route_deviation_rate: 0.04
   collusion_rate: 0.02
   noise_rate: 0.05
+  duplicate_scan_time_window_minutes: 30
+  benign_rescan_time_window_minutes: 180
+  collusion_min_shared_batches: 3
+  inspection_priority_max: 3
 
 ledger:
   sqlite_path: "data/ledger.sqlite"
