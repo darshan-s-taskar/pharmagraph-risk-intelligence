@@ -130,6 +130,15 @@ custody_rules:
     impossible_timestamp_order: high
     missing_handover: medium
 
+graph:
+  graph_path: "data/graph_data.pt"
+  entity_index_path: "data/entity_index.csv"
+  batch_features_path: "data/batch_features.csv"
+  splits_path: "data/batch_splits.csv"
+  metadata_path: "data/graph_metadata.json"
+  add_reverse_supply_edges: true
+  add_bidirectional_batch_edges: true
+
 splits:
   train_ratio: 0.60
   val_ratio: 0.20
