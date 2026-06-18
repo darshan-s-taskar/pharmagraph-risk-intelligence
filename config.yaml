@@ -286,6 +286,29 @@ localization:
 
 optimizer:
   default_inspection_budget: 50
+  evaluation_split: "test"
+  budget_percentages:
+    start: 1
+    stop: 30
+    step: 1
+  strategies:
+    - graphsage
+    - lightgbm
+    - random_expected
+    - fifo
+  key_budget_percentages:
+    - 1
+    - 5
+    - 10
+    - 20
+    - 30
+  outputs:
+    json: "results/optimization.json"
+    markdown: "results/optimization.md"
+    curve_csv: "results/interception_curve.csv"
+    summary_csv: "results/inspection_budget_summary.csv"
+    operational_plan: "data/inspection_plan.csv"
+    figure: "results/figures/interception_curve.png"
 
 genai:
   mode: "template"
