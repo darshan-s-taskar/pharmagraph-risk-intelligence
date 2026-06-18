@@ -234,6 +234,56 @@ models:
         dropout: 0.30
         learning_rate: 0.001
 
+localization:
+  candidate_roles:
+    - distributor
+    - warehouse
+  nearby_candidate_limit: 12
+  minimum_candidate_count: 5
+  top_k:
+    - 1
+    - 3
+    - 5
+  actor_risk_reference_splits:
+    - train
+  severity_weights:
+    high: 1.0
+    medium: 0.6
+    low: 0.3
+    unknown: 0.4
+  scoring_profiles:
+    - name: balanced
+      embedding_similarity: 0.30
+      actor_risk: 0.25
+      violation_signal: 0.20
+      path_proximity: 0.15
+      on_path: 0.10
+    - name: relational
+      embedding_similarity: 0.40
+      actor_risk: 0.35
+      violation_signal: 0.10
+      path_proximity: 0.10
+      on_path: 0.05
+    - name: custody_focused
+      embedding_similarity: 0.20
+      actor_risk: 0.20
+      violation_signal: 0.30
+      path_proximity: 0.20
+      on_path: 0.10
+  profile_selection:
+    primary_metric: top3_accuracy
+    tie_breakers:
+      - mrr
+      - top1_accuracy
+  outputs:
+    json: "results/localization.json"
+    markdown: "results/localization.md"
+    validation_profiles: "results/localization_validation_profiles.csv"
+    per_batch: "results/localization_per_batch.csv"
+    rankings: "results/localization_rankings.csv"
+    operational_suspects: "data/source_suspects.csv"
+    figure: "results/figures/source_localization_topk.png"
+
 optimizer:
   default_inspection_budget: 50
 
