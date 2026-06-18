@@ -312,7 +312,24 @@ optimizer:
 
 genai:
   mode: "template"
-  provider: "none"
+  timeout_seconds: 20
+  max_retries: 1
+  temperature: 0.0
+  max_tokens: 1400
+  openai_compatible:
+    endpoint: ""
+    model: ""
+    api_key_env: "PHARMAGRAPH_LLM_API_KEY"
+  ollama:
+    endpoint: "http://localhost:11434/api/chat"
+    model: ""
+  reports:
+    report_count: 5
+    max_suspects: 5
+    max_timeline_events: 50
+    output_dir: "results/reports"
+    manifest_csv: "results/reports/report_manifest.csv"
+    summary_json: "results/genai_generation.json"
 
 dashboard:
   default_data_dir: "data"
