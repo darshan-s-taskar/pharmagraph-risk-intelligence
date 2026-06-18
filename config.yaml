@@ -330,6 +330,21 @@ genai:
     output_dir: "results/reports"
     manifest_csv: "results/reports/report_manifest.csv"
     summary_json: "results/genai_generation.json"
+  consistency:
+    report_count: 30
+    numeric_tolerance: 0.0001
+    require_factual_citations: true
+    fail_unknown_evidence_ids: true
+    failed_example_limit: 3
+    outputs:
+      json: "results/genai_eval.json"
+      markdown: "results/genai_eval.md"
+      report_scores_csv: "results/genai_report_scores.csv"
+      claims_csv: "results/genai_claims.csv"
+      figure: "results/figures/genai_consistency.png"
+    corruption_audit:
+      enabled: true
+      examples_per_type: 1
 
 dashboard:
   default_data_dir: "data"
