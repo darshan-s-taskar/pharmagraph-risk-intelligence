@@ -49,6 +49,7 @@ packaging==26.2
 pandas==3.0.3
 parso==0.8.7
 pillow==12.2.0
+plotly==6.8.0
 pluggy==1.6.0
 prompt_toolkit==3.0.52
 propcache==0.5.2
