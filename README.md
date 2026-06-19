@@ -508,6 +508,14 @@ The System Health page validates many local artifacts and computes hashes for al
 
 This sequence is intended for a private academic demonstration using synthetic data only.
 
+## Demonstration Evidence
+
+Completion evidence is documented in [`docs/COMPLETION_EVIDENCE.md`](docs/COMPLETION_EVIDENCE.md).
+
+- Recorded video: intentionally omitted.
+- Replacement: reproducible live demonstration and documented completion evidence.
+- Dashboard command: `streamlit run dashboard/app.py`.
+
 ## Academic Use and Citation Placeholder
 
 This repository is an MTech research prototype. No publication venue, DOI, peer-reviewed citation, or external release status is specified in the repository. If this work is cited before publication, use a local placeholder such as:
