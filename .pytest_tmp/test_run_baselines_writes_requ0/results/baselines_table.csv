@@ -1,0 +1,5 @@
+model,selected_threshold,accuracy,precision,recall,f1,roc_auc,pr_auc,balanced_accuracy,true_negatives,false_positives,false_negatives,true_positives,predicted_positive_count
+majority,,0.5,0.0,0.0,0.0,0.5,0.5,0.5,2,0,2,0,0
+rules_only,2.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,2,0,0,2,2
+random_forest,0.5,1.0,1.0,1.0,1.0,1.0,1.0,1.0,2,0,0,2,2
+lightgbm,0.5,1.0,1.0,1.0,1.0,1.0,1.0,1.0,2,0,0,2,2

@@ -1,0 +1,8 @@
+violation_id,batch_id,node_id,rule_name,severity,event_id,related_event_id
+V0001,B001,M001,missing_handover,medium,EV000001,EV000001
+V0002,B002,M001,missing_handover,medium,EV000002,EV000002
+V0003,B003,M001,missing_handover,medium,EV000003,EV000003
+V0004,B004,M001,missing_handover,medium,EV000004,EV000004
+V0005,B005,M001,missing_handover,medium,EV000005,EV000005
+V0006,B006,M001,missing_handover,medium,EV000006,EV000006
+V0007,B007,M001,missing_handover,medium,EV000007,EV000007

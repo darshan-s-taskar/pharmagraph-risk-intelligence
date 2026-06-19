@@ -1,0 +1,7 @@
+batch_id,y_true,attack_types,rules_prediction,random_forest_prediction,lightgbm_prediction,gnn_prediction,random_forest_probability,lightgbm_probability,gnn_probability,best_baseline_correct,gnn_correct,outcome_category
+B000003,0,,0,0,0,0,0.1,0.1,0.1,True,True,both_correct
+B000004,0,,0,0,1,0,0.2,0.6,0.2,False,True,gnn_only_correct
+B000005,1,collusion; custody_break,0,1,1,1,0.8,0.9,0.9,True,True,both_correct
+B000006,1,"collusion, duplicate_scan",1,1,1,1,0.7,0.8,0.8,True,True,both_correct
+B000007,1,collusion,0,0,1,1,0.4,0.7,0.7,True,True,both_correct
+B000008,1,route_deviation,0,0,0,1,0.3,0.4,0.6,False,True,gnn_only_correct

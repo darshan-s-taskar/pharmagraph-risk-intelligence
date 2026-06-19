@@ -1,0 +1,5 @@
+event_id,batch_id,event_type,timestamp,node_id,related_node_id,shipment_id,scan_count,temperature_c
+EV000001,B001,manufactured,2025-01-01 00:00:00,M001,,SHP0001,1,21.0
+EV000002,B002,manufactured,2025-01-01 00:00:00,M001,,SHP0002,1,21.0
+EV000003,B003,manufactured,2025-01-01 00:00:00,M001,,SHP0003,1,21.0
+EV000004,B004,manufactured,2025-01-01 00:00:00,M001,,SHP0004,1,21.0

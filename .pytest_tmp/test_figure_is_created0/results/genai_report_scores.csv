@@ -1,0 +1,4 @@
+batch_id,requested_mode,used_mode,llm_fallback_used,structural_fallback_used,total_claim_count,factual_claim_count,non_factual_claim_count,verified_claim_count,contradicted_claim_count,unsupported_claim_count,uncited_factual_claim_count,unknown_citation_count,citation_coverage_rate,factual_consistency_rate,hallucination_rate,evidence_item_count
+B001,template,template,False,False,13,10,3,10,0,0,0,0,1.0,1.0,0.0,8
+B002,template,template,False,False,13,10,3,10,0,0,0,0,1.0,1.0,0.0,8
+B003,template,template,False,False,13,10,3,10,0,0,0,0,1.0,1.0,0.0,8

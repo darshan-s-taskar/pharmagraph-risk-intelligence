@@ -1,0 +1,123 @@
+{
+  "aggregate_metrics": {
+    "llm_fallback_count": 0,
+    "macro_factual_consistency_rate": 1.0,
+    "macro_hallucination_rate": 0.0,
+    "maximum_report_consistency": 1.0,
+    "mean_citation_coverage_rate": 1.0,
+    "micro_factual_consistency_rate": 1.0,
+    "micro_hallucination_rate": 0.0,
+    "minimum_report_consistency": 1.0,
+    "report_count": 3,
+    "reports_with_uncited_factual_claims": 0,
+    "reports_with_unknown_citations": 0,
+    "requested_mode_counts": {
+      "template": 3
+    },
+    "structural_fallback_count": 0,
+    "total_claim_count": 39,
+    "total_contradicted_claim_count": 0,
+    "total_factual_claim_count": 30,
+    "total_unsupported_claim_count": 0,
+    "total_verified_claim_count": 30,
+    "used_mode_counts": {
+      "template": 3
+    }
+  },
+  "controlled_corruption_audit": {
+    "detected_corruptions": 0,
+    "detection_rate": 0.0,
+    "examples": [],
+    "excluded_from_primary_metrics": true,
+    "total_corruptions": 0
+  },
+  "failed_claim_examples": [],
+  "limitations": [
+    "Template-mode reports are deterministic.",
+    "Programmatic verification checks structured facts and citations.",
+    "Human clarity evaluation remains for the paper phase.",
+    "Actual provider-generated LLM reports should be evaluated separately."
+  ],
+  "project": "PharmaGraph-Integrity",
+  "protocol": {
+    "llm_judge_used": false,
+    "numeric_tolerance": 0.0001,
+    "report_count_evaluated": 3,
+    "report_count_requested": 3,
+    "selection": "gnn_prediction_1_then_risk_desc_batch_id_asc",
+    "verifier": "deterministic_programmatic"
+  },
+  "quality_checks": {
+    "all_rates_finite": true,
+    "all_selected_reports_evaluated": true,
+    "attack_manifest_read": false,
+    "ground_truth_files_read": false,
+    "json_contains_nonstandard_values": false,
+    "llm_used_as_verifier": false
+  },
+  "report_results": [
+    {
+      "batch_id": "B001",
+      "citation_coverage_rate": 1.0,
+      "contradicted_claim_count": 0,
+      "evidence_item_count": 8,
+      "factual_claim_count": 10,
+      "factual_consistency_rate": 1.0,
+      "hallucination_rate": 0.0,
+      "llm_fallback_used": false,
+      "non_factual_claim_count": 3,
+      "requested_mode": "template",
+      "structural_fallback_used": false,
+      "total_claim_count": 13,
+      "uncited_factual_claim_count": 0,
+      "unknown_citation_count": 0,
+      "unsupported_claim_count": 0,
+      "used_mode": "template",
+      "verified_claim_count": 10
+    },
+    {
+      "batch_id": "B002",
+      "citation_coverage_rate": 1.0,
+      "contradicted_claim_count": 0,
+      "evidence_item_count": 8,
+      "factual_claim_count": 10,
+      "factual_consistency_rate": 1.0,
+      "hallucination_rate": 0.0,
+      "llm_fallback_used": false,
+      "non_factual_claim_count": 3,
+      "requested_mode": "template",
+      "structural_fallback_used": false,
+      "total_claim_count": 13,
+      "uncited_factual_claim_count": 0,
+      "unknown_citation_count": 0,
+      "unsupported_claim_count": 0,
+      "used_mode": "template",
+      "verified_claim_count": 10
+    },
+    {
+      "batch_id": "B003",
+      "citation_coverage_rate": 1.0,
+      "contradicted_claim_count": 0,
+      "evidence_item_count": 8,
+      "factual_claim_count": 10,
+      "factual_consistency_rate": 1.0,
+      "hallucination_rate": 0.0,
+      "llm_fallback_used": false,
+      "non_factual_claim_count": 3,
+      "requested_mode": "template",
+      "structural_fallback_used": false,
+      "total_claim_count": 13,
+      "uncited_factual_claim_count": 0,
+      "unknown_citation_count": 0,
+      "unsupported_claim_count": 0,
+      "used_mode": "template",
+      "verified_claim_count": 10
+    }
+  ],
+  "selected_batch_ids": [
+    "B001",
+    "B002",
+    "B003"
+  ],
+  "task": "grounded_report_factual_consistency_evaluation"
+}

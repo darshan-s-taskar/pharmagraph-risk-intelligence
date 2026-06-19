@@ -1,0 +1,4 @@
+batch_id,batch_risk_score,rank,suspect_node_id,suspect_role,suspect_score,on_path,embedding_similarity,actor_risk,violation_signal,path_proximity,evidence_summary
+B001,1.0,1,D001,distributor,0.5,True,0.8,0.4,1.0,0.5,On batch path; high embedding similarity.
+B002,0.999,1,D001,distributor,0.5,True,0.8,0.4,1.0,0.5,On batch path; high embedding similarity.
+B003,0.998,1,D001,distributor,0.5,True,0.8,0.4,1.0,0.5,On batch path; high embedding similarity.

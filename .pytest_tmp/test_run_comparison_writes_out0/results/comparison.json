@@ -1,0 +1,242 @@
+{
+  "agreement_summary": {
+    "all_test_batches": {
+      "baseline_only_correct": 0,
+      "both_correct": 4,
+      "both_wrong": 0,
+      "graphsage_only_correct": 2,
+      "total": 6
+    },
+    "collusion_test_batches": {
+      "baseline_only_correct": 0,
+      "both_correct": 3,
+      "both_wrong": 0,
+      "graphsage_only_correct": 0,
+      "total": 3
+    },
+    "counterfeit_test_batches": {
+      "baseline_only_correct": 0,
+      "both_correct": 3,
+      "both_wrong": 0,
+      "graphsage_only_correct": 1,
+      "total": 4
+    },
+    "genuine_test_batches": {
+      "baseline_only_correct": 0,
+      "both_correct": 1,
+      "both_wrong": 0,
+      "graphsage_only_correct": 1,
+      "total": 2
+    }
+  },
+  "best_non_gnn_baseline": "LightGBM",
+  "best_overall_model": "GraphSAGE",
+  "conclusion": "GraphSAGE achieved the highest overall F1, but the collusion subgroup is too small for a strong attack-specific conclusion.",
+  "evaluation_split": "test",
+  "graphsage_improvement": {
+    "f1_absolute": 0.25,
+    "f1_relative_percent": 33.33333333333333,
+    "pr_auc_absolute": 0.050000000000000044,
+    "recall_absolute": 0.25
+  },
+  "limitations": [
+    "synthetic dataset",
+    "one random seed in prototype phase",
+    "only 20 counterfeit test batches",
+    "overlapping attack categories",
+    "per-attack groups may have small support",
+    "five-seed evaluation remains for the paper phase"
+  ],
+  "overall_models": {
+    "GraphSAGE": {
+      "accuracy": 1.0,
+      "balanced_accuracy": 1.0,
+      "f1": 1.0,
+      "f1_delta_vs_best_baseline": 0.25,
+      "fn": 0,
+      "fp": 0,
+      "pr_auc": 1.0,
+      "pr_auc_delta_vs_best_baseline": 0.050000000000000044,
+      "precision": 1.0,
+      "predicted_positive_count": 4,
+      "recall": 1.0,
+      "recall_delta_vs_best_baseline": 0.25,
+      "roc_auc": 1.0,
+      "tn": 2,
+      "tp": 4
+    },
+    "LightGBM": {
+      "accuracy": 0.6666666666666666,
+      "balanced_accuracy": 0.625,
+      "f1": 0.75,
+      "f1_delta_vs_best_baseline": 0.0,
+      "fn": 1,
+      "fp": 1,
+      "pr_auc": 0.95,
+      "pr_auc_delta_vs_best_baseline": 0.0,
+      "precision": 0.75,
+      "predicted_positive_count": 4,
+      "recall": 0.75,
+      "recall_delta_vs_best_baseline": 0.0,
+      "roc_auc": 0.875,
+      "tn": 1,
+      "tp": 3
+    },
+    "Majority": {
+      "accuracy": 0.3333333333333333,
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "f1_delta_vs_best_baseline": -0.75,
+      "fn": 4,
+      "fp": 0,
+      "pr_auc": 0.6666666666666666,
+      "pr_auc_delta_vs_best_baseline": -0.2833333333333333,
+      "precision": 0.0,
+      "predicted_positive_count": 0,
+      "recall": 0.0,
+      "recall_delta_vs_best_baseline": -0.75,
+      "roc_auc": 0.5,
+      "tn": 2,
+      "tp": 0
+    },
+    "Random Forest": {
+      "accuracy": 0.6666666666666666,
+      "balanced_accuracy": 0.75,
+      "f1": 0.6666666666666666,
+      "f1_delta_vs_best_baseline": -0.08333333333333337,
+      "fn": 2,
+      "fp": 0,
+      "pr_auc": 1.0,
+      "pr_auc_delta_vs_best_baseline": 0.050000000000000044,
+      "precision": 1.0,
+      "predicted_positive_count": 2,
+      "recall": 0.5,
+      "recall_delta_vs_best_baseline": -0.25,
+      "roc_auc": 1.0,
+      "tn": 2,
+      "tp": 2
+    },
+    "Rules Only": {
+      "accuracy": 0.5,
+      "balanced_accuracy": 0.625,
+      "f1": 0.4,
+      "f1_delta_vs_best_baseline": -0.35,
+      "fn": 3,
+      "fp": 0,
+      "pr_auc": 0.75,
+      "pr_auc_delta_vs_best_baseline": -0.19999999999999996,
+      "precision": 1.0,
+      "predicted_positive_count": 1,
+      "recall": 0.25,
+      "recall_delta_vs_best_baseline": -0.5,
+      "roc_auc": 0.625,
+      "tn": 2,
+      "tp": 1
+    }
+  },
+  "per_attack_summary": [
+    {
+      "attack_type": "collusion",
+      "graphsage_delta_vs_best_baseline": 0.0,
+      "graphsage_delta_vs_lightgbm": 0.0,
+      "graphsage_delta_vs_random_forest": 0.33333333333333337,
+      "graphsage_detection_rate": 1.0,
+      "lightgbm_detection_rate": 1.0,
+      "majority_detection_rate": 0.0,
+      "random_forest_detection_rate": 0.6666666666666666,
+      "rules_only_detection_rate": 0.3333333333333333,
+      "support": 3,
+      "support_warning": "low-support warning"
+    },
+    {
+      "attack_type": "collusion_any",
+      "graphsage_delta_vs_best_baseline": 0.0,
+      "graphsage_delta_vs_lightgbm": 0.0,
+      "graphsage_delta_vs_random_forest": 0.33333333333333337,
+      "graphsage_detection_rate": 1.0,
+      "lightgbm_detection_rate": 1.0,
+      "majority_detection_rate": 0.0,
+      "random_forest_detection_rate": 0.6666666666666666,
+      "rules_only_detection_rate": 0.3333333333333333,
+      "support": 3,
+      "support_warning": "low-support warning"
+    },
+    {
+      "attack_type": "collusion_without_obvious_local_attack",
+      "graphsage_delta_vs_best_baseline": 0.0,
+      "graphsage_delta_vs_lightgbm": 0.0,
+      "graphsage_delta_vs_random_forest": 1.0,
+      "graphsage_detection_rate": 1.0,
+      "lightgbm_detection_rate": 1.0,
+      "majority_detection_rate": 0.0,
+      "random_forest_detection_rate": 0.0,
+      "rules_only_detection_rate": 0.0,
+      "support": 1,
+      "support_warning": "anecdotal only"
+    },
+    {
+      "attack_type": "custody_break",
+      "graphsage_delta_vs_best_baseline": 0.0,
+      "graphsage_delta_vs_lightgbm": 0.0,
+      "graphsage_delta_vs_random_forest": 0.0,
+      "graphsage_detection_rate": 1.0,
+      "lightgbm_detection_rate": 1.0,
+      "majority_detection_rate": 0.0,
+      "random_forest_detection_rate": 1.0,
+      "rules_only_detection_rate": 0.0,
+      "support": 1,
+      "support_warning": "anecdotal only"
+    },
+    {
+      "attack_type": "duplicate_scan",
+      "graphsage_delta_vs_best_baseline": 0.0,
+      "graphsage_delta_vs_lightgbm": 0.0,
+      "graphsage_delta_vs_random_forest": 0.0,
+      "graphsage_detection_rate": 1.0,
+      "lightgbm_detection_rate": 1.0,
+      "majority_detection_rate": 0.0,
+      "random_forest_detection_rate": 1.0,
+      "rules_only_detection_rate": 1.0,
+      "support": 1,
+      "support_warning": "anecdotal only"
+    },
+    {
+      "attack_type": "non_collusion_counterfeit",
+      "graphsage_delta_vs_best_baseline": 1.0,
+      "graphsage_delta_vs_lightgbm": 1.0,
+      "graphsage_delta_vs_random_forest": 1.0,
+      "graphsage_detection_rate": 1.0,
+      "lightgbm_detection_rate": 0.0,
+      "majority_detection_rate": 0.0,
+      "random_forest_detection_rate": 0.0,
+      "rules_only_detection_rate": 0.0,
+      "support": 1,
+      "support_warning": "anecdotal only"
+    },
+    {
+      "attack_type": "route_deviation",
+      "graphsage_delta_vs_best_baseline": 1.0,
+      "graphsage_delta_vs_lightgbm": 1.0,
+      "graphsage_delta_vs_random_forest": 1.0,
+      "graphsage_detection_rate": 1.0,
+      "lightgbm_detection_rate": 0.0,
+      "majority_detection_rate": 0.0,
+      "random_forest_detection_rate": 0.0,
+      "rules_only_detection_rate": 0.0,
+      "support": 1,
+      "support_warning": "anecdotal only"
+    }
+  ],
+  "project": "PharmaGraph-Integrity",
+  "quality_checks": {
+    "attack_manifest_read": false,
+    "models_retrained": false,
+    "prediction_ids_aligned": true,
+    "saved_metrics_verified": true,
+    "test_only_evaluation": true,
+    "thresholds_changed": false
+  },
+  "task": "batch_authenticity",
+  "test_batch_count": 6,
+  "test_positive_count": 4
+}

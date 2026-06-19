@@ -1,0 +1,36 @@
+attack_type,support,model,detected_count,missed_count,detection_rate,mean_probability,median_probability,min_probability,max_probability,support_warning
+collusion,3,GraphSAGE,3,0,1.0,0.8000000000000002,0.8,0.7,0.9,low-support warning
+collusion,3,LightGBM,3,0,1.0,0.8000000000000002,0.8,0.7,0.9,low-support warning
+collusion,3,Majority,0,3,0.0,0.0,0.0,0.0,0.0,low-support warning
+collusion,3,Random Forest,2,1,0.6666666666666666,0.6333333333333333,0.7,0.4,0.8,low-support warning
+collusion,3,Rules Only,1,2,0.3333333333333333,0.3333333333333333,0.0,0.0,1.0,low-support warning
+collusion_any,3,GraphSAGE,3,0,1.0,0.8000000000000002,0.8,0.7,0.9,low-support warning
+collusion_any,3,LightGBM,3,0,1.0,0.8000000000000002,0.8,0.7,0.9,low-support warning
+collusion_any,3,Majority,0,3,0.0,0.0,0.0,0.0,0.0,low-support warning
+collusion_any,3,Random Forest,2,1,0.6666666666666666,0.6333333333333333,0.7,0.4,0.8,low-support warning
+collusion_any,3,Rules Only,1,2,0.3333333333333333,0.3333333333333333,0.0,0.0,1.0,low-support warning
+collusion_without_obvious_local_attack,1,GraphSAGE,1,0,1.0,0.7,0.7,0.7,0.7,anecdotal only
+collusion_without_obvious_local_attack,1,LightGBM,1,0,1.0,0.7,0.7,0.7,0.7,anecdotal only
+collusion_without_obvious_local_attack,1,Majority,0,1,0.0,0.0,0.0,0.0,0.0,anecdotal only
+collusion_without_obvious_local_attack,1,Random Forest,0,1,0.0,0.4,0.4,0.4,0.4,anecdotal only
+collusion_without_obvious_local_attack,1,Rules Only,0,1,0.0,0.0,0.0,0.0,0.0,anecdotal only
+custody_break,1,GraphSAGE,1,0,1.0,0.9,0.9,0.9,0.9,anecdotal only
+custody_break,1,LightGBM,1,0,1.0,0.9,0.9,0.9,0.9,anecdotal only
+custody_break,1,Majority,0,1,0.0,0.0,0.0,0.0,0.0,anecdotal only
+custody_break,1,Random Forest,1,0,1.0,0.8,0.8,0.8,0.8,anecdotal only
+custody_break,1,Rules Only,0,1,0.0,0.0,0.0,0.0,0.0,anecdotal only
+duplicate_scan,1,GraphSAGE,1,0,1.0,0.8,0.8,0.8,0.8,anecdotal only
+duplicate_scan,1,LightGBM,1,0,1.0,0.8,0.8,0.8,0.8,anecdotal only
+duplicate_scan,1,Majority,0,1,0.0,0.0,0.0,0.0,0.0,anecdotal only
+duplicate_scan,1,Random Forest,1,0,1.0,0.7,0.7,0.7,0.7,anecdotal only
+duplicate_scan,1,Rules Only,1,0,1.0,1.0,1.0,1.0,1.0,anecdotal only
+non_collusion_counterfeit,1,GraphSAGE,1,0,1.0,0.6,0.6,0.6,0.6,anecdotal only
+non_collusion_counterfeit,1,LightGBM,0,1,0.0,0.4,0.4,0.4,0.4,anecdotal only
+non_collusion_counterfeit,1,Majority,0,1,0.0,0.0,0.0,0.0,0.0,anecdotal only
+non_collusion_counterfeit,1,Random Forest,0,1,0.0,0.3,0.3,0.3,0.3,anecdotal only
+non_collusion_counterfeit,1,Rules Only,0,1,0.0,0.0,0.0,0.0,0.0,anecdotal only
+route_deviation,1,GraphSAGE,1,0,1.0,0.6,0.6,0.6,0.6,anecdotal only
+route_deviation,1,LightGBM,0,1,0.0,0.4,0.4,0.4,0.4,anecdotal only
+route_deviation,1,Majority,0,1,0.0,0.0,0.0,0.0,0.0,anecdotal only
+route_deviation,1,Random Forest,0,1,0.0,0.3,0.3,0.3,0.3,anecdotal only
+route_deviation,1,Rules Only,0,1,0.0,0.0,0.0,0.0,0.0,anecdotal only

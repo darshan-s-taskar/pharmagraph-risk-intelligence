@@ -1,0 +1,9 @@
+batch_id,batch_authenticity,attack_types
+B000001,genuine,
+B000002,genuine,
+B000003,genuine,
+B000004,genuine,
+B000005,counterfeit,collusion; custody_break
+B000006,counterfeit,"collusion, duplicate_scan"
+B000007,counterfeit,collusion
+B000008,counterfeit,route_deviation

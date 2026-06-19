@@ -1,0 +1,7 @@
+inspection_rank,batch_id,split,gnn_risk_score,gnn_prediction,selected_under_default_budget
+1,B003,test,0.95,1,True
+2,B004,test,0.7,1,True
+3,B005,test,0.7,1,True
+4,B006,test,0.2,0,False
+5,B002,val,0.1,0,False
+6,B001,train,0.05,0,False

@@ -1,0 +1,5 @@
+cohort,total,both_correct,graphsage_only_correct,baseline_only_correct,both_wrong
+all_test_batches,6,4,2,0,0
+genuine_test_batches,2,1,1,0,0
+counterfeit_test_batches,4,3,1,0,0
+collusion_test_batches,3,3,0,0,0

@@ -1,0 +1,92 @@
+{
+  "candidate_roles": [
+    "distributor",
+    "warehouse"
+  ],
+  "improvement_over_random": {
+    "localizer_minus_random_mrr": 0.5433333333333333,
+    "localizer_minus_random_top1": 0.8,
+    "localizer_minus_random_top3": 0.4,
+    "localizer_minus_random_top5": 0.0
+  },
+  "limitations": [
+    "Synthetic dataset",
+    "Single prototype seed",
+    "Only 20 counterfeit test batches",
+    "Source-localization scoring is heuristic fusion over learned and operational evidence",
+    "Bayesian source baseline is deferred to the paper phase"
+  ],
+  "project": "PharmaGraph-Integrity",
+  "protocol": "validation_profile_selection_then_fixed_test_evaluation",
+  "quality_checks": {
+    "attack_manifest_read": false,
+    "labels_edges_read": false,
+    "labels_nodes_read": false,
+    "operational_output_contains_ground_truth": false,
+    "test_used_for_profile_selection": false,
+    "true_source_not_used_for_candidate_generation": true,
+    "true_source_not_used_for_scoring": true
+  },
+  "random_expected_baseline": {
+    "random_mrr": 0.45666666666666667,
+    "random_top1_accuracy": 0.2,
+    "random_top3_accuracy": 0.6,
+    "random_top5_accuracy": 1.0
+  },
+  "seed": 7,
+  "selected_profile": {
+    "actor_risk": 0.25,
+    "embedding_similarity": 0.3,
+    "name": "balanced",
+    "on_path": 0.1,
+    "path_proximity": 0.15,
+    "violation_signal": 0.2
+  },
+  "task": "counterfeit_source_localization",
+  "test_metrics": {
+    "candidate_coverage": 1.0,
+    "evaluated_batch_count": 1,
+    "maximum_candidate_count": 5,
+    "mean_candidate_count": 5.0,
+    "mean_reciprocal_rank": 1.0,
+    "mean_true_source_rank": 1.0,
+    "median_true_source_rank": 1.0,
+    "minimum_candidate_count": 5,
+    "top1_accuracy": 1.0,
+    "top3_accuracy": 1.0,
+    "top5_accuracy": 1.0
+  },
+  "validation_metrics": {
+    "candidate_coverage": 1.0,
+    "evaluated_batch_count": 1,
+    "maximum_candidate_count": 5,
+    "mean_candidate_count": 5.0,
+    "mean_reciprocal_rank": 1.0,
+    "mean_true_source_rank": 1.0,
+    "median_true_source_rank": 1.0,
+    "minimum_candidate_count": 5,
+    "top1_accuracy": 1.0,
+    "top3_accuracy": 1.0,
+    "top5_accuracy": 1.0
+  },
+  "validation_profile_summary": [
+    {
+      "candidate_coverage": 1.0,
+      "mrr": 1.0,
+      "profile": "balanced",
+      "selected": true,
+      "top1_accuracy": 1.0,
+      "top3_accuracy": 1.0,
+      "top5_accuracy": 1.0
+    },
+    {
+      "candidate_coverage": 1.0,
+      "mrr": 0.5,
+      "profile": "relational",
+      "selected": false,
+      "top1_accuracy": 0.0,
+      "top3_accuracy": 1.0,
+      "top5_accuracy": 1.0
+    }
+  ]
+}

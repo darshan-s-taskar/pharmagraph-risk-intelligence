@@ -1,0 +1,4 @@
+batch_id,node_id,severity,event_id,related_event_id
+B1,D1,high,E3,
+B1,W1,medium,E5,E4
+B2,D2,low,E9,

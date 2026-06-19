@@ -1,0 +1,3 @@
+Batch B001 was flagged for investigation with integrity-risk score 0.9000. [E2]
+The custody timeline contains 1 recorded events and 0 recorded custody-rule violations. [E4][E6]
+The proposed next step is verification through inspection and custody-record audit before release. [E2][E3]

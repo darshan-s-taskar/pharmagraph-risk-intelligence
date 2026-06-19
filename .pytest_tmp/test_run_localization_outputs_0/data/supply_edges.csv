@@ -1,0 +1,9 @@
+source,target,source_role,target_role
+M1,D1,manufacturer,distributor
+M1,D2,manufacturer,distributor
+D1,W1,distributor,warehouse
+D2,W1,distributor,warehouse
+D3,W1,distributor,warehouse
+W1,P1,warehouse,pharmacy
+W2,P1,warehouse,pharmacy
+D1,P1,distributor,pharmacy

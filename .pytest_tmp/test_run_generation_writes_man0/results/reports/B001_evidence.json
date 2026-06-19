@@ -1,0 +1,109 @@
+{
+  "batch_id": "B001",
+  "evidence_items": [
+    {
+      "evidence_id": "E1",
+      "evidence_type": "batch_metadata",
+      "facts": {
+        "batch_id": "B001",
+        "declared_manufacturer": "M001",
+        "drug_id": "DRUG001",
+        "drug_name": "A",
+        "expiry_date": "2026-01-01",
+        "manufacturing_date": "2025-01-01",
+        "quantity": 100,
+        "serialization_id": "S1"
+      },
+      "source": "data/batches.csv"
+    },
+    {
+      "evidence_id": "E2",
+      "evidence_type": "risk_assessment",
+      "facts": {
+        "batch_id": "B001",
+        "gnn_prediction": 1,
+        "gnn_risk_score": 0.9,
+        "interpretation": "flagged for investigation",
+        "split": "test"
+      },
+      "source": "data/batch_risk_scores.csv"
+    },
+    {
+      "evidence_id": "E3",
+      "evidence_type": "inspection_plan",
+      "facts": {
+        "batch_id": "B001",
+        "inspection_rank": 2,
+        "selected_under_default_budget": true
+      },
+      "source": "data/inspection_plan.csv"
+    },
+    {
+      "evidence_id": "E4",
+      "evidence_type": "timeline_summary",
+      "facts": {
+        "event_count": 1,
+        "first_event_timestamp": "2025-01-01 00:00:00",
+        "last_event_timestamp": "2025-01-01 00:00:00"
+      },
+      "source": "data/events.csv"
+    },
+    {
+      "evidence_id": "E5",
+      "evidence_type": "timeline_event",
+      "facts": {
+        "event_id": "E4",
+        "event_type": "manufactured",
+        "node_id": "M001",
+        "scan_count": 1,
+        "shipment_id": "SHP4",
+        "temperature_c": 19.0,
+        "timestamp": "2025-01-01 00:00:00"
+      },
+      "source": "data/events.csv"
+    },
+    {
+      "evidence_id": "E6",
+      "evidence_type": "violation_summary",
+      "facts": {
+        "counts_by_rule": {},
+        "counts_by_severity": {},
+        "violation_count": 0
+      },
+      "source": "data/violations.csv"
+    },
+    {
+      "evidence_id": "E7",
+      "evidence_type": "custody_violation_summary",
+      "facts": {
+        "batch_id": "B001",
+        "statement": "no custody-rule violations were recorded for this batch"
+      },
+      "source": "data/violations.csv"
+    },
+    {
+      "evidence_id": "E8",
+      "evidence_type": "ranked_suspect",
+      "facts": {
+        "actor_risk": 0.1,
+        "embedding_similarity": 0.5,
+        "evidence_summary": "summary 4",
+        "on_path": 1.0,
+        "path_proximity": 0.2,
+        "rank": 1,
+        "suspect_node_id": "D003",
+        "suspect_role": "distributor",
+        "suspect_score": 0.5,
+        "violation_signal": 0.0
+      },
+      "source": "data/source_suspects.csv"
+    }
+  ],
+  "project": "PharmaGraph-Integrity",
+  "purpose": "operational_integrity_investigation",
+  "quality_checks": {
+    "evidence_ids_unique": true,
+    "ground_truth_files_read": false,
+    "timeline_sorted": true
+  }
+}

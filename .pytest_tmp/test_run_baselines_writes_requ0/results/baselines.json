@@ -1,0 +1,173 @@
+{
+  "attack_manifest_read": false,
+  "difficulty_gate": {
+    "message": "DIFFICULTY GATE FAILED: dataset is too easy. Inspect feature importance and revise the Day 5 generator before training the GNN.",
+    "primary_metric": "f1",
+    "primary_model": "lightgbm",
+    "status": "too_easy",
+    "value": 1.0
+  },
+  "feature_count": 3,
+  "feature_importance_audit": {
+    "top_5_gain_fraction": 1.0,
+    "top_feature_gain_fraction": 0.5,
+    "warnings": [
+      "Top five features contribute more than 95% of total gain."
+    ]
+  },
+  "leakage_check_passed": true,
+  "models": {
+    "lightgbm": {
+      "fit_time_seconds": 0.0,
+      "selected_hyperparameters": {
+        "fake": "lgbm"
+      },
+      "selected_threshold": 0.5,
+      "test_metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "pr_auc": 1.0,
+        "precision": 1.0,
+        "predicted_positive_count": 2,
+        "recall": 1.0,
+        "roc_auc": 1.0,
+        "true_negatives": 2,
+        "true_positives": 2
+      },
+      "validation_metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "pr_auc": 1.0,
+        "precision": 1.0,
+        "predicted_positive_count": 2,
+        "recall": 1.0,
+        "roc_auc": 1.0,
+        "true_negatives": 2,
+        "true_positives": 2
+      }
+    },
+    "majority": {
+      "fit_time_seconds": 0.0,
+      "selected_hyperparameters": {},
+      "selected_threshold": null,
+      "test_metrics": {
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5,
+        "f1": 0.0,
+        "false_negatives": 2,
+        "false_positives": 0,
+        "pr_auc": 0.5,
+        "precision": 0.0,
+        "predicted_positive_count": 0,
+        "recall": 0.0,
+        "roc_auc": 0.5,
+        "true_negatives": 2,
+        "true_positives": 0
+      },
+      "validation_metrics": {
+        "accuracy": 0.5,
+        "balanced_accuracy": 0.5,
+        "f1": 0.0,
+        "false_negatives": 2,
+        "false_positives": 0,
+        "pr_auc": 0.5,
+        "precision": 0.0,
+        "predicted_positive_count": 0,
+        "recall": 0.0,
+        "roc_auc": 0.5,
+        "true_negatives": 2,
+        "true_positives": 0
+      }
+    },
+    "random_forest": {
+      "fit_time_seconds": 0.0,
+      "selected_hyperparameters": {
+        "fake": "rf"
+      },
+      "selected_threshold": 0.5,
+      "test_metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "pr_auc": 1.0,
+        "precision": 1.0,
+        "predicted_positive_count": 2,
+        "recall": 1.0,
+        "roc_auc": 1.0,
+        "true_negatives": 2,
+        "true_positives": 2
+      },
+      "validation_metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "pr_auc": 1.0,
+        "precision": 1.0,
+        "predicted_positive_count": 2,
+        "recall": 1.0,
+        "roc_auc": 1.0,
+        "true_negatives": 2,
+        "true_positives": 2
+      }
+    },
+    "rules_only": {
+      "fit_time_seconds": 0.0,
+      "selected_hyperparameters": {
+        "feature": "total_violation_count"
+      },
+      "selected_threshold": 2,
+      "test_metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "pr_auc": 1.0,
+        "precision": 1.0,
+        "predicted_positive_count": 2,
+        "recall": 1.0,
+        "roc_auc": 1.0,
+        "true_negatives": 2,
+        "true_positives": 2
+      },
+      "validation_metrics": {
+        "accuracy": 1.0,
+        "balanced_accuracy": 1.0,
+        "f1": 1.0,
+        "false_negatives": 0,
+        "false_positives": 0,
+        "pr_auc": 1.0,
+        "precision": 1.0,
+        "predicted_positive_count": 2,
+        "recall": 1.0,
+        "roc_auc": 1.0,
+        "true_negatives": 2,
+        "true_positives": 2
+      }
+    }
+  },
+  "positive_class": "counterfeit",
+  "positive_counts": {
+    "test": 2,
+    "train": 2,
+    "val": 2
+  },
+  "project": "PharmaGraph-Integrity",
+  "seed": 11,
+  "split_counts": {
+    "test": 4,
+    "train": 4,
+    "val": 4
+  },
+  "task": "batch_authenticity"
+}

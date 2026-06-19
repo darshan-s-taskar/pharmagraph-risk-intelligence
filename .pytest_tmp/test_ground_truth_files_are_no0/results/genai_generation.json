@@ -1,0 +1,30 @@
+{
+  "day14_consistency_evaluation_pending": true,
+  "llm_fallback_count": 0,
+  "project": "PharmaGraph-Integrity",
+  "quality_checks": {
+    "all_reports_generated": true,
+    "all_reports_have_required_sections": true,
+    "all_reports_use_known_evidence_ids": true,
+    "attack_manifest_read": false,
+    "ground_truth_files_read": false,
+    "operational_outputs_contain_ground_truth": false
+  },
+  "report_count": 1,
+  "reports": [
+    {
+      "batch_id": "B002",
+      "consumer_summary_path": "C:\\Users\\darsh\\Desktop\\pharmagraph-integrity\\.pytest_tmp\\test_ground_truth_files_are_no0\\results\\reports\\B002_consumer.txt",
+      "evidence_path": "C:\\Users\\darsh\\Desktop\\pharmagraph-integrity\\.pytest_tmp\\test_ground_truth_files_are_no0\\results\\reports\\B002_evidence.json",
+      "llm_fallback_used": false,
+      "report_path": "C:\\Users\\darsh\\Desktop\\pharmagraph-integrity\\.pytest_tmp\\test_ground_truth_files_are_no0\\results\\reports\\B002_investigation.md",
+      "structural_fallback_used": false,
+      "used_mode": "template"
+    }
+  ],
+  "requested_mode": "template",
+  "structural_fallback_count": 0,
+  "successful_report_count": 1,
+  "task": "grounded_investigation_report_generation",
+  "template_report_count": 1
+}

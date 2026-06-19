@@ -1,0 +1,3 @@
+violation_id,batch_id,node_id,rule_name,severity,event_id,related_event_id,details
+V1,B002,D001,missing_handover,medium,E2,E3,operational detail
+V2,B003,W001,duplicate_serial_scan,high,E9,E10,other detail

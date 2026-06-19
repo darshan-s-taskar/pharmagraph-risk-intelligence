@@ -1,0 +1,4 @@
+batch_id,drug_id,drug_name,quantity,manufacturing_date,expiry_date,serialization_id,declared_manufacturer
+B001,DRUG001,A,100,2025-01-01,2026-01-01,S1,M001
+B002,DRUG002,B,200,2025-01-02,2026-01-02,S2,M002
+B003,DRUG003,C,300,2025-01-03,2026-01-03,S3,M003

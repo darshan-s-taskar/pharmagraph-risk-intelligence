@@ -1,0 +1,7 @@
+batch_id,split,y_true,lightgbm_probability,lightgbm_prediction
+B001,train,0,0.04,0
+B002,val,0,0.1,0
+B003,test,0,0.9,1
+B004,test,1,0.4,0
+B005,test,0,0.8,1
+B006,test,1,0.3,0

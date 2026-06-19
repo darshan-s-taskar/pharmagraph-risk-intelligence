@@ -1,0 +1,89 @@
+{
+  "best_strategy": "FIFO",
+  "budget_range_percent": {
+    "start": 1,
+    "step": 1,
+    "stop": 30
+  },
+  "evaluation_split": "test",
+  "graphsage_improvement": {
+    "interception_at_10_percent_minus_lightgbm": 0.0,
+    "interception_at_5_percent_minus_fifo": -0.5,
+    "interception_at_5_percent_minus_random": -0.25,
+    "normalized_auc_over_fifo": -0.25,
+    "normalized_auc_over_lightgbm": 0.25,
+    "normalized_auc_over_random": -0.125
+  },
+  "limitations": [
+    "Synthetic dataset",
+    "Single prototype seed",
+    "Only 20 counterfeit test batches",
+    "Inspection costs are assumed equal for every batch",
+    "Random strategy is represented by its analytical expected performance",
+    "Multi-seed evaluation remains for the paper phase"
+  ],
+  "project": "PharmaGraph-Integrity",
+  "protocol": "fixed_test_scores_posthoc_budget_evaluation",
+  "quality_checks": {
+    "attack_manifest_read": false,
+    "labels_used_only_for_evaluation": true,
+    "models_retrained": false,
+    "operational_plan_contains_ground_truth": false,
+    "test_only_evaluation": true,
+    "thresholds_changed": false
+  },
+  "seed": 42,
+  "strategies": {
+    "FIFO": {
+      "budget_to_100_percent_interception": null,
+      "budget_to_50_percent_interception": 1.0,
+      "budget_to_80_percent_interception": null,
+      "interception_at_10_percent": 0.5,
+      "interception_at_1_percent": 0.5,
+      "interception_at_20_percent": 0.5,
+      "interception_at_30_percent": 0.5,
+      "interception_at_5_percent": 0.5,
+      "normalized_interception_auc": 0.5,
+      "partial_interception_auc": 0.125
+    },
+    "GraphSAGE": {
+      "budget_to_100_percent_interception": null,
+      "budget_to_50_percent_interception": 26.0,
+      "budget_to_80_percent_interception": null,
+      "interception_at_10_percent": 0.0,
+      "interception_at_1_percent": 0.0,
+      "interception_at_20_percent": 0.0,
+      "interception_at_30_percent": 0.5,
+      "interception_at_5_percent": 0.0,
+      "normalized_interception_auc": 0.25,
+      "partial_interception_auc": 0.0625
+    },
+    "LightGBM": {
+      "budget_to_100_percent_interception": null,
+      "budget_to_50_percent_interception": null,
+      "budget_to_80_percent_interception": null,
+      "interception_at_10_percent": 0.0,
+      "interception_at_1_percent": 0.0,
+      "interception_at_20_percent": 0.0,
+      "interception_at_30_percent": 0.0,
+      "interception_at_5_percent": 0.0,
+      "normalized_interception_auc": 0.0,
+      "partial_interception_auc": 0.0
+    },
+    "Random Expected": {
+      "budget_to_100_percent_interception": null,
+      "budget_to_50_percent_interception": 26.0,
+      "budget_to_80_percent_interception": null,
+      "interception_at_10_percent": 0.25,
+      "interception_at_1_percent": 0.25,
+      "interception_at_20_percent": 0.25,
+      "interception_at_30_percent": 0.5,
+      "interception_at_5_percent": 0.25,
+      "normalized_interception_auc": 0.375,
+      "partial_interception_auc": 0.09375
+    }
+  },
+  "task": "inspection_budget_optimization",
+  "test_batch_count": 4,
+  "test_counterfeit_count": 2
+}
