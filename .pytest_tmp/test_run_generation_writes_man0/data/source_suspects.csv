@@ -1,5 +1,0 @@
-batch_id,batch_risk_score,rank,suspect_node_id,suspect_role,suspect_score,on_path,embedding_similarity,actor_risk,violation_signal,path_proximity,evidence_summary
-B002,0.95,2,W002,warehouse,0.7,1.0,0.7,0.3,1.0,0.5,summary 2
-B002,0.95,1,D001,distributor,0.8,1.0,0.8,0.4,0.5,1.0,summary 1
-B002,0.95,3,D002,distributor,0.6,0.0,0.6,0.2,0.0,0.0,summary 3
-B001,0.9,1,D003,distributor,0.5,1.0,0.5,0.1,0.0,0.2,summary 4

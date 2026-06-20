@@ -1,9 +1,0 @@
-batch_id,split,y_true,majority_probability,majority_prediction,rules_score,rules_prediction,random_forest_probability,random_forest_prediction,lightgbm_probability,lightgbm_prediction
-B000001,train,0,0.0,0,0,0,0.9,1,0.9,1
-B000002,val,0,0.0,0,0,0,0.9,1,0.9,1
-B000003,test,0,0.0,0,0,0,0.1,0,0.1,0
-B000004,test,0,0.0,0,0,0,0.2,0,0.6,1
-B000005,test,1,0.0,0,0,0,0.8,1,0.9,1
-B000006,test,1,0.0,0,1,1,0.7,1,0.8,1
-B000007,test,1,0.0,0,0,0,0.4,0,0.7,1
-B000008,test,1,0.0,0,0,0,0.3,0,0.4,0

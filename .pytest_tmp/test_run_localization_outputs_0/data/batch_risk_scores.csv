@@ -1,5 +1,0 @@
-batch_id,graph_index,split,gnn_risk_score,gnn_prediction
-B1,7,val,0.9,1
-B2,8,test,0.8,1
-B3,9,train,0.2,0
-B4,10,train,0.6,0

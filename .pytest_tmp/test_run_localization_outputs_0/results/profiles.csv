@@ -1,3 +1,0 @@
-profile,candidate_coverage,top1_accuracy,top3_accuracy,top5_accuracy,mrr,selected
-balanced,1.0,1.0,1.0,1.0,1.0,True
-relational,1.0,0.0,1.0,1.0,0.5,False

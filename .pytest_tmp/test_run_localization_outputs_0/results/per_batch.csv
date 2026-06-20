@@ -1,3 +1,0 @@
-split,batch_id,candidate_count,true_source_node_id,true_source_rank,reciprocal_rank,selected_profile,candidate_covered,top1_hit,top3_hit,top5_hit
-val,B1,5,D1,1,1.0,balanced,True,1,1,1
-test,B2,5,D2,1,1.0,balanced,True,1,1,1

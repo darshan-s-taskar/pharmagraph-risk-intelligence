@@ -1,9 +1,0 @@
-strategy,budget_percentage,budget_count,total_test_batches,total_counterfeit_batches,intercepted_counterfeit_count,missed_counterfeit_count,interception_rate,precision_at_k,false_inspection_count,lift_vs_random
-GraphSAGE,1,1,4,2,0.0,2.0,0.0,0.0,1.0,0.0
-LightGBM,1,1,4,2,0.0,2.0,0.0,0.0,1.0,0.0
-FIFO,1,1,4,2,1.0,1.0,0.5,1.0,0.0,2.0
-Random Expected,1,1,4,2,0.5,1.5,0.25,0.5,0.5,1.0
-GraphSAGE,26,2,4,2,1.0,1.0,0.5,0.5,1.0,1.0
-LightGBM,26,2,4,2,0.0,2.0,0.0,0.0,2.0,0.0
-FIFO,26,2,4,2,1.0,1.0,0.5,0.5,1.0,1.0
-Random Expected,26,2,4,2,1.0,1.0,0.5,0.5,1.0,1.0

@@ -1,4 +1,0 @@
-batch_id,graph_index,split,gnn_risk_score,gnn_prediction
-B001,1,test,0.9,1
-B002,2,test,0.95,1
-B003,3,test,0.99,0

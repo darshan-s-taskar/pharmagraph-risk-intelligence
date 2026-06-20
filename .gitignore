@@ -1,16 +1,147 @@
-.venv/
+# Python bytecode and caches
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python test and tool caches
 .pytest_cache/
+.pytest_tmp*/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.pyright/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
+
+# Build and packaging outputs
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Local environment and credentials
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+.streamlit/secrets.toml
 
-# All generated project data
-data/*
-!data/.gitkeep
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+~$*
+tmp/
+temp/
 
-# Generated results
-results/*
-!results/.gitkeep
-
-.ipynb_checkpoints/
+# Operating-system metadata
 .DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# IDE/editor metadata
+.vscode/
+.idea/
+*.code-workspace
+
+# Jupyter artifacts
+.ipynb_checkpoints/
+
+# Local archives and backups
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*backup*/
+*_backup/
+*-backup/
+backup/
+data_before_day17/
+results_before_day17/
+
+# Assistant-specific local working material
+.agents/
+.codex/
+Codex-Build-Guide*.md
+ProjectContext-For-ChatGPT*.md
+CompleteAnalysis*.md
+FinalNovelty*.md
+Pasted text*.txt
+
+# Regenerable synthetic data artifacts.
+# Keep data/.gitkeep tracked; the complete pipeline recreates these files.
+data/attack_manifest.csv
+data/batches.csv
+data/batch_features.csv
+data/batch_risk_scores.csv
+data/batch_splits.csv
+data/entity_embeddings.pt
+data/entity_index.csv
+data/events.csv
+data/graph_data.pt
+data/graph_metadata.json
+data/inspection_plan.csv
+data/labels_batches.csv
+data/labels_edges.csv
+data/labels_nodes.csv
+data/ledger.sqlite
+data/nodes.csv
+data/source_suspects.csv
+data/supply_edges.csv
+data/violations.csv
+
+# Regenerable result artifacts.
+# results/final_summary.md is intentionally trackable for the public README.
+results/baselines.json
+results/baselines_table.csv
+results/baseline_predictions.csv
+results/comparison.json
+results/comparison.md
+results/comparison_table.csv
+results/genai_claims.csv
+results/genai_eval.json
+results/genai_eval.md
+results/genai_generation.json
+results/genai_report_scores.csv
+results/gnn_sage.json
+results/gnn_sage_history.csv
+results/gnn_sage_predictions.csv
+results/inspection_budget_summary.csv
+results/interception_curve.csv
+results/lightgbm_baseline.joblib
+results/lightgbm_feature_importance.csv
+results/localization.json
+results/localization.md
+results/localization_per_batch.csv
+results/localization_rankings.csv
+results/localization_validation_profiles.csv
+results/model_agreement.csv
+results/model_sage.pt
+results/optimization.json
+results/optimization.md
+results/per_attack_comparison.csv
+results/random_forest_baseline.joblib
+results/test_batch_error_analysis.csv
+results/figures/
+results/reports/

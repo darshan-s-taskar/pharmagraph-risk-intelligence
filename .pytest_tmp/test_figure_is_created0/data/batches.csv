@@ -1,5 +1,0 @@
-batch_id,drug_id,drug_name,quantity,manufacturing_date,expiry_date,serialization_id,declared_manufacturer
-B001,DRUG001,Drug,100,2025-01-01,2026-01-01,SER0001,M001
-B002,DRUG002,Drug,101,2025-01-01,2026-01-01,SER0002,M001
-B003,DRUG003,Drug,102,2025-01-01,2026-01-01,SER0003,M001
-B004,DRUG004,Drug,103,2025-01-01,2026-01-01,SER0004,M001

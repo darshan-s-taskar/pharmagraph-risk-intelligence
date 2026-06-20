@@ -1,8 +1,0 @@
-inspection_rank,batch_id,split,gnn_risk_score,gnn_prediction,selected_under_default_budget
-1,B001,test,1.0,1,True
-2,B002,test,0.999,1,True
-3,B003,test,0.998,1,True
-4,B004,test,0.997,1,True
-5,B005,test,0.996,1,True
-6,B006,test,0.995,0,False
-7,B007,test,0.994,0,False

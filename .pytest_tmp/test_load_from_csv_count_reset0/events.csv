@@ -1,3 +1,0 @@
-event_id,batch_id,event_type,timestamp,node_id,related_node_id,shipment_id,scan_count,temperature_c,notes
-EV00000001,B000001,manufactured,2025-01-01 00:00:00,M001,,,1,22.0,Normal custody event
-EV00000002,B000001,manufactured,2025-01-01 01:00:00,M001,,,1,22.0,Normal custody event

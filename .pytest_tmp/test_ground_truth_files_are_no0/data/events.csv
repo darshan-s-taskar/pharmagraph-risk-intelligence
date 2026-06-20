@@ -1,5 +1,0 @@
-event_id,batch_id,event_type,timestamp,node_id,related_node_id,shipment_id,scan_count,temperature_c,notes
-E3,B002,dispensed,2025-01-03 00:00:00,P001,,SHP3,1,22.0,ignore this
-E1,B002,manufactured,2025-01-01 00:00:00,M002,,SHP1,1,21.0,ignore this
-E2,B002,received,2025-01-02 00:00:00,D001,M002,SHP2,1,20.0,ignore this
-E4,B001,manufactured,2025-01-01 00:00:00,M001,,SHP4,1,19.0,ignore this

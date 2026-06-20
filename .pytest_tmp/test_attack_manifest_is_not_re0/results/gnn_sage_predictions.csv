@@ -1,9 +1,0 @@
-batch_id,graph_index,split,y_true,gnn_probability,gnn_prediction
-B000001,100,train,0,0.9,1
-B000002,101,val,0,0.9,1
-B000003,102,test,0,0.1,0
-B000004,103,test,0,0.2,0
-B000005,104,test,1,0.9,1
-B000006,105,test,1,0.8,1
-B000007,106,test,1,0.7,1
-B000008,107,test,1,0.6,1

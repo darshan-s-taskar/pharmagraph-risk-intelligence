@@ -1,5 +1,0 @@
-batch_id,batch_authenticity,true_source_node_id,attack_types
-B1,counterfeit,D1,source_injection
-B2,counterfeit,D2,source_injection
-B3,genuine,,
-B4,genuine,,

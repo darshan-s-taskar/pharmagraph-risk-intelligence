@@ -1,5 +1,0 @@
-strategy,partial_interception_auc,normalized_interception_auc,interception_at_1_percent,interception_at_5_percent,interception_at_10_percent,interception_at_20_percent,interception_at_30_percent,budget_to_50_percent_interception,budget_to_80_percent_interception,budget_to_100_percent_interception
-GraphSAGE,0.0625,0.25,0.0,0.0,0.0,0.0,0.5,26.0,,
-LightGBM,0.0,0.0,0.0,0.0,0.0,0.0,0.0,,,
-FIFO,0.125,0.5,0.5,0.5,0.5,0.5,0.5,1.0,,
-Random Expected,0.09375,0.375,0.25,0.25,0.25,0.25,0.5,26.0,,
